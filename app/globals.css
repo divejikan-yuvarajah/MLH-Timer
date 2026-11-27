@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+:root {
+  --navy-950: #03091f;
+  --navy-900: #050f32;
+  --navy-800: #06164a;
+  --cyan: #00c9ef;
+  --blue: #0066ff;
+  --red: #ff1035;
+  --yellow: #ffdf00;
+  --white: #ffffff;
+  --muted: #8498b8;
+
+  /* Typography stacks: local bold geometric display & crisp tabular numerals (zero network deps) */
+  --font-display: "Bahnschrift", "Segoe UI Variable Display", "DIN Alternate", "Montserrat", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-timer: "JetBrains Mono", "Cascadia Mono", "Consolas", "SF Mono", "Bahnschrift", ui-monospace, system-ui, monospace;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Safe-area presentation margins (~4-6% on 16:9 projectors, tighter on small viewports) */
+  --stage-pad-x: clamp(1rem, 4.5vw, 5.5rem);
+  --stage-pad-y: clamp(0.875rem, 4vh, 3.25rem);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--navy-950);
+    color: var(--white);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--navy-950);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* High-contrast accessible focus indicator across all controls */
+  :focus-visible {
+    outline: 2.5px solid var(--cyan);
+    outline-offset: 3px;
+  }
+
+  /* Prevent iOS auto-zoom and preserve inherit typography on form fields */
+  input,
+  button,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  input[type="text"],
+  input[type="url"] {
+    font-size: max(1rem, 1em);
+  }
+}
+
+/* Presentation stage locked to visible viewport with zero accidental scrollbars */
+.presentation-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--stage-pad-x);
+  padding-block: var(--stage-pad-y);
+  isolation: isolate;
+}
+
+.presentation-stage--locked {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.font-timer {
+  font-family: var(--font-timer);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
+}
+
+/* Native <dialog> modal scroll containment and styling (modern-web-guidance: dialog) */
+dialog.mlh-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(0, 201, 239, 0.3);
+  border-radius: 0.75rem;
+  background-color: #051138;
+  color: var(--white);
+  width: min(92vw, 34rem);
+  max-height: min(88dvh, 46rem);
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(0, 102, 255, 0.16);
+}
+
+dialog.mlh-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.mlh-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.mlh-dialog::backdrop {
+  background: rgba(3, 9, 31, 0.82);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Visually hidden accessibility utility */
+.sr-only-util {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Surface panel language matching poster depth without generic glassmorphism */
+.mlh-panel {
+  background: linear-gradient(
+    160deg,
+    rgba(6, 22, 74, 0.92) 0%,
+    rgba(3, 9, 31, 0.96) 100%
+  );
+  border: 1px solid rgba(0, 201, 239, 0.22);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+}
+
+/* Status pulse dot — opt-in motion only under prefers-reduced-motion: no-preference */
+.status-dot-live {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-dot-live::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    border: 1.5px solid currentColor;
+    opacity: 0;
+    animation: mlh-dot-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+@keyframes mlh-dot-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* Responsive main timer sizing: adapts to both viewport width and height so 16:9, 4:3, 4K, 720p never clip */
+.timer-digits-hero {
+  font-size: clamp(3.25rem, min(14.8vw, 24.5dvh), 18.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+.timer-digits-hero--compact {
+  font-size: clamp(2.75rem, min(13vw, 21dvh), 16rem);
+}
+
+.countdown-giant-digit {
+  font-size: clamp(7.5rem, min(32vw, 44dvh), 28rem);
+  line-height: 0.88;
+}
