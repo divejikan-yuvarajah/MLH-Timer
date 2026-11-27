@@ -149,6 +149,7 @@ export function RunningScreen({
           formatted={view.formatted}
           phase={view.phase}
           warningLevel={view.warningLevel}
+          reducedMotion={reducedMotion}
         />
       </div>
 

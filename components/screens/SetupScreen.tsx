@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import {
   HelpCircle,
   Maximize2,
@@ -12,7 +14,6 @@ import {
 import { DURATION_PRESETS, EVENT_CONFIG } from "@/config/event";
 import { EventHeader } from "@/components/branding/EventHeader";
 import { EventSlogan } from "@/components/branding/EventSlogan";
-import { animateScreenEnter } from "@/components/motion/gsapHelpers";
 import {
   durationMsToParts,
   pad2,
@@ -21,6 +22,8 @@ import {
   validateSubmissionUrl,
 } from "@/lib/timer/format";
 import type { TimerSettings } from "@/lib/timer/types";
+
+gsap.registerPlugin(useGSAP);
 
 interface SetupScreenProps {
   settings: TimerSettings;
@@ -84,12 +87,45 @@ export function SetupScreen({
   const fsId = `${idPrefix}-fullscreen`;
   const errorSummaryId = `${idPrefix}-error`;
 
-  useEffect(() => {
-    const tween = animateScreenEnter(stageRef.current, reducedMotion);
-    return () => {
-      tween?.kill();
-    };
-  }, [reducedMotion]);
+  // Staggered GSAP broadcast entrance for Setup console
+  useGSAP(
+    () => {
+      if (reducedMotion) return;
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.fromTo(
+        ".setup-header-anim",
+        { y: -12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.4 }
+      )
+        .fromTo(
+          ".setup-panel-anim",
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.42 },
+          0.08
+        )
+        .fromTo(
+          ".setup-digit-box",
+          { scale: 0.94, y: 10, opacity: 0 },
+          {
+            scale: 1,
+            y: 0,
+            opacity: 1,
+            duration: 0.36,
+            stagger: 0.06,
+            ease: "expo.out",
+            clearProps: "transform",
+          },
+          0.14
+        )
+        .fromTo(
+          ".setup-footer-anim",
+          { y: 8, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.34 },
+          0.22
+        );
+    },
+    { scope: stageRef, dependencies: [reducedMotion] }
+  );
 
   const durationCheck = validateDurationInputs(hours, minutes, seconds);
   const prestartCheck = validatePrestartInput(prestartSecs);
@@ -124,6 +160,20 @@ export function SetupScreen({
     setSeconds(parts.seconds);
     setSubmitAttempted(false);
     onUpdateSettings({ configuredDurationMs: durationMs });
+
+    if (!reducedMotion && stageRef.current) {
+      gsap.fromTo(
+        stageRef.current.querySelectorAll(".setup-digit-box"),
+        { scale: 0.96 },
+        {
+          scale: 1,
+          duration: 0.22,
+          stagger: 0.03,
+          ease: "power3.out",
+          overwrite: "auto",
+        }
+      );
+    }
   };
 
   const handleDurationBlur = (field: "hours" | "minutes" | "seconds") => {
@@ -195,14 +245,14 @@ export function SetupScreen({
       className="flex flex-1 flex-col items-center justify-between gap-3 py-0.5 sm:gap-4"
     >
       {/* Top branding with official MLH, Google Gemini & SEUSL logos */}
-      <header className="w-full">
+      <header className="setup-header-anim w-full">
         <EventHeader headingLevel="h1" />
       </header>
 
       {/* Full-stage widescreen broadcast setup console */}
       <section
         aria-label="Timer configuration"
-        className="w-full max-w-[min(92vw,84rem)]"
+        className="setup-panel-anim w-full max-w-[min(92vw,84rem)]"
       >
         <form
           onSubmit={handleSubmit}
@@ -243,7 +293,7 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("hours")}
                     aria-invalid={showHoursError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
+                    className={`setup-digit-box font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showHoursError || showTotalError
                         ? "border-[#F41F45]"
                         : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
@@ -281,7 +331,7 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("minutes")}
                     aria-invalid={showMinutesError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
+                    className={`setup-digit-box font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showMinutesError || showTotalError
                         ? "border-[#F41F45]"
                         : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
@@ -319,7 +369,7 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("seconds")}
                     aria-invalid={showSecondsError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
+                    className={`setup-digit-box font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showSecondsError || showTotalError
                         ? "border-[#F41F45]"
                         : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
@@ -570,7 +620,7 @@ export function SetupScreen({
       </section>
 
       {/* Bottom slogan + shortcut guide trigger (safely inset from corner ribbons at 1280x720+) */}
-      <footer className="flex w-full max-w-[min(86vw,80rem)] flex-wrap items-center justify-center gap-x-8 gap-y-2 px-6 pb-0.5 sm:px-14">
+      <footer className="setup-footer-anim flex w-full max-w-[min(86vw,80rem)] flex-wrap items-center justify-center gap-x-8 gap-y-2 px-6 pb-0.5 sm:px-14">
         <EventSlogan size="md" />
         <button
           type="button"

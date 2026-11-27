@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
 import {
   HelpCircle,
   Maximize2,
@@ -61,6 +63,20 @@ export function OrganiserToolbar({
   const canPauseResume =
     phase === "prestart" || phase === "running" || phase === "paused";
   const volumePercent = Math.round(soundVolume * 100);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    gsap.killTweensOf(el);
+    gsap.to(el, {
+      y: visible ? 0 : 20,
+      opacity: visible ? 1 : 0,
+      duration: 0.26,
+      ease: visible ? "power3.out" : "power2.in",
+      overwrite: "auto",
+    });
+  }, [visible]);
 
   return (
     <>
@@ -77,8 +93,9 @@ export function OrganiserToolbar({
         </button>
       )}
 
-      {/* Discreet broadcast organiser control bar */}
+      {/* Discreet broadcast organiser control bar animated via GSAP */}
       <nav
+        ref={navRef}
         aria-label="Organiser controls"
         onFocusCapture={() => onFocusChange(true)}
         onBlurCapture={(e) => {
@@ -86,10 +103,8 @@ export function OrganiserToolbar({
             onFocusChange(false);
           }
         }}
-        className={`fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 transition-all duration-300 ${
-          visible
-            ? "pointer-events-auto translate-y-0 opacity-100"
-            : "pointer-events-none translate-y-4 opacity-0"
+        className={`fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 ${
+          visible ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
         <div className="mlh-panel flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 sm:gap-2 sm:px-3.5">

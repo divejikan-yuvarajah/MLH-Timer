@@ -1,5 +1,7 @@
 "use client";
 
+import type { RefObject } from "react";
+
 interface CountdownRingProps {
   /** Fraction remaining between 0 and 1 */
   progress: number;
@@ -7,6 +9,10 @@ interface CountdownRingProps {
   accentColor: string;
   /** Track color */
   secondaryColor?: string;
+  /** Optional ref for GSAP beat shockwave ring */
+  shockwaveRef?: RefObject<SVGCircleElement | null>;
+  /** Optional ref for GSAP cardinal ticks snap */
+  ticksRef?: RefObject<SVGGElement | null>;
 }
 
 const RADIUS = 214;
@@ -16,6 +22,8 @@ export function CountdownRing({
   progress,
   accentColor,
   secondaryColor = "rgba(132, 152, 184, 0.2)",
+  shockwaveRef,
+  ticksRef,
 }: CountdownRingProps) {
   const clamped = Math.max(0, Math.min(1, progress));
   const dashOffset = CIRCUMFERENCE * (1 - clamped);
@@ -27,6 +35,17 @@ export function CountdownRing({
       className="h-[clamp(22rem,min(78vw,72dvh),50rem)] w-[clamp(22rem,min(78vw,72dvh),50rem)] overflow-visible"
       fill="none"
     >
+      {/* Concentric beat shockwave ring animated by GSAP on each tick */}
+      <circle
+        ref={shockwaveRef}
+        cx="240"
+        cy="240"
+        r={RADIUS}
+        stroke={accentColor}
+        strokeWidth="3"
+        opacity="0"
+      />
+
       {/* Clean track */}
       <circle
         cx="240"
@@ -36,7 +55,7 @@ export function CountdownRing({
         strokeWidth="7"
       />
 
-      {/* Active precision arc — crisp solid vector, zero neon blur */}
+      {/* Active precision arc — crisp solid vector */}
       <circle
         cx="240"
         cy="240"
@@ -53,7 +72,7 @@ export function CountdownRing({
       />
 
       {/* Four Swiss chronometer cardinal ticks */}
-      <g stroke={accentColor} strokeWidth="2.5" opacity="0.75">
+      <g ref={ticksRef} stroke={accentColor} strokeWidth="2.5" opacity="0.75">
         <line x1="240" y1="6" x2="240" y2="20" />
         <line x1="240" y1="460" x2="240" y2="474" />
         <line x1="6" y1="240" x2="20" y2="240" />

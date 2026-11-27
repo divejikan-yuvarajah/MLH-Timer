@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animateCountdownDigit } from "@/components/motion/gsapHelpers";
+import { animateCountdownBeat } from "@/components/motion/gsapHelpers";
 import { CountdownRing } from "@/components/timer/CountdownRing";
 
 interface GiantCountdownDisplayProps {
@@ -16,8 +16,8 @@ interface GiantCountdownDisplayProps {
 }
 
 /**
- * Shared monumental 10..1 countdown display used by both Screen 02 (Launch)
- * and Screen 05 (Final 10 Seconds) to eliminate duplicated ring/digit/GSAP logic.
+ * Shared monumental 10..1 countdown display with synchronized GSAP digit slam,
+ * concentric vector shockwave ring, and cardinal tick snap.
  */
 export function GiantCountdownDisplay({
   second,
@@ -30,10 +30,18 @@ export function GiantCountdownDisplay({
   reducedMotion,
 }: GiantCountdownDisplayProps) {
   const digitRef = useRef<HTMLDivElement>(null);
+  const shockwaveRef = useRef<SVGCircleElement>(null);
+  const ticksRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
     if (isPaused || second <= 0) return;
-    const anim = animateCountdownDigit(digitRef.current, reducedMotion, isUrgent);
+    const anim = animateCountdownBeat(
+      digitRef.current,
+      shockwaveRef.current,
+      ticksRef.current,
+      reducedMotion,
+      isUrgent
+    );
     return () => {
       anim?.kill();
     };
@@ -45,6 +53,8 @@ export function GiantCountdownDisplay({
         progress={progress}
         accentColor={ringColor}
         secondaryColor={trackColor}
+        shockwaveRef={shockwaveRef}
+        ticksRef={ticksRef}
       />
 
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
