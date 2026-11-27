@@ -68,7 +68,8 @@ npm run start
 - **Versioned Persistence & Tab Coordination (`lib/storage/sessionStorage.ts`, `hooks/useSession.ts`):**
   - Persists to `localStorage` under `mlh-timer:v1` on meaningful transitions with strict schema validation and safe fallback if storage is corrupted or unavailable.
   - Coordinates across multiple tabs via `BroadcastChannel` (`mlh-timer:sync:v1`) with a secondary-tab warning and **Take Over Control** button to prevent conflicting edits or duplicate audio.
-- **Original Web Audio Synthesizer (`hooks/useAudio.ts`):** Lightweight synthesized tones for launch ticks, `GO!`, threshold warnings, final 10-second ticks, and one-time completion chime—zero external audio files.
+- **Broadcast Web Audio Mastering Engine (`hooks/useAudio.ts`):** Synthesizes escalating high-clarity digital countdown tones (`10..1` with dramatic sub-bass + harmonic surge on `3..2..1`), a cinematic `GO!` launch ignition chord + energy sweep, distinct milestone chimes, urgent final-10s pulses, and a commanding `TIME'S UP!` finale—routed through a `DynamicsCompressorNode` + clarity EQ to prevent clipping on venue PA speakers. Includes live volume slider, mute toggle, and **Test Sound** preview button.
+- **Official Local Brand Assets (`public/branding/`):** Uses authentic locally stored vector/high-res logos for **Major League Hacking (MLH)**, **Google Gemini**, and **South Eastern University of Sri Lanka (SEUSL)** with zero external network requests during event day.
 - **Fullscreen & Screen Wake Lock (`hooks/useFullscreen.ts`, `hooks/useWakeLock.ts`):** Native Fullscreen API and Screen Wake Lock with automatic re-acquisition on visibility return and graceful degradation.
 - **Reduced Motion & Accessibility:** Honors `prefers-reduced-motion: reduce`, uses native `<dialog>` modals, semantic landmarks, high-contrast `:focus-visible` outlines, and centralized `aria-live` regions that announce phase changes and major milestones without per-second spam.
 
@@ -140,7 +141,7 @@ tests/
 
 ## Branding Assets & Known Limitations
 
-- **Authorised Partner Logos:** No separate MLH or Gemini logo files were included in the workspace. Per specification, `EventHeader.tsx` uses a clean text-only `MLH × GEMINI` header alongside the poster-accurate `MLH HACK DAY 2026` lockup (`2` red, `0` cyan, `2` yellow, `6` white) without fabricating official logos. Authorised logo files can be added to `public/branding/`.
+- **Official Partner Logos (`public/branding/`):** Authentic local assets are bundled in `public/branding/` (`mlh-logo-white.svg`, `mlh-logo-color.svg`, `gemini-logo-dark.svg`, `gemini-logo.svg`, `gemini-icon.svg`, and `seusl-logo.png`) so logos render crisply offline with preserved official proportions and colours.
 - **Local Wall-Clock Recovery:** Refresh recovery relies on local `localStorage` epoch deadlines (`Date.now()`). It is local to the browser/device (not cross-device synchronized). Manual OS clock adjustments across a reload will shift recovered remaining time; sudden in-session clock jumps (`> 5 s`) trigger a visible warning banner for the organiser.
 - **Browser API Restrictions:** Fullscreen and Web Audio require a user gesture; Screen Wake Lock may be unavailable or restricted in some browsers or power-saving modes. In all cases the timer degrades gracefully and remains fully operational.
 - **Verification Scope:** Automated tests include a simulated 4-hour run via an injected clock plus live browser rehearsal; this does not replace a physical 4-hour hardware soak test on the venue laptop/projector.

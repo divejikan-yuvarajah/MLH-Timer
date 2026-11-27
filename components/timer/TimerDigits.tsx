@@ -4,14 +4,12 @@ interface TimerDigitsProps {
   formatted: FormattedHMS;
   phase: TimerPhase;
   warningLevel: WarningLevel;
-  compact?: boolean;
 }
 
 export function TimerDigits({
   formatted,
   phase,
   warningLevel,
-  compact = false,
 }: TimerDigitsProps) {
   const isPaused = phase === "paused";
   const isCritical = warningLevel === "critical60" || warningLevel === "final10";
@@ -27,83 +25,101 @@ export function TimerDigits({
         ? "#FFF9D6"
         : "var(--white)";
 
-  const colonColor = isPaused
-    ? "var(--muted)"
+  const accentColor = isPaused
+    ? "#FFDF00"
     : isCritical || isWarn5
-      ? "var(--red)"
+      ? "#FF1035"
       : isWarn10 || isWarn30
-        ? "var(--yellow)"
-        : "var(--cyan)";
+        ? "#FFDF00"
+        : "#00C9EF";
 
-  const labelColor = isCritical
-    ? "rgba(255, 16, 53, 0.85)"
-    : isWarn10 || isWarn30
-      ? "rgba(255, 223, 0, 0.8)"
-      : "var(--muted)";
+  const borderColor = isPaused
+    ? "rgba(255, 223, 0, 0.35)"
+    : isCritical || isWarn5
+      ? "rgba(255, 16, 53, 0.48)"
+      : isWarn10 || isWarn30
+        ? "rgba(255, 223, 0, 0.4)"
+        : "rgba(0, 201, 239, 0.28)";
 
-  const sizeClass = compact
-    ? "timer-digits-hero timer-digits-hero--compact"
-    : "timer-digits-hero";
+  const digitGlow = isPaused
+    ? "none"
+    : isCritical
+      ? "0 0 36px rgba(255, 16, 53, 0.38)"
+      : isWarn10
+        ? "0 0 28px rgba(255, 223, 0, 0.25)"
+        : "0 6px 32px rgba(0, 201, 239, 0.16)";
+
+  const groups = [
+    { value: formatted.hours, label: "HOURS" },
+    { value: formatted.minutes, label: "MINUTES" },
+    { value: formatted.seconds, label: "SECONDS" },
+  ] as const;
 
   return (
     <div
-      className="flex flex-col items-center justify-center select-none"
+      className="flex w-full items-center justify-center select-none"
       aria-label={`Time remaining: ${formatted.hours} hours, ${formatted.minutes} minutes, ${formatted.seconds} seconds`}
     >
-      <div
-        className={`font-timer inline-grid grid-cols-[minmax(2ch,auto)_auto_minmax(2ch,auto)_auto_minmax(2ch,auto)] items-baseline gap-x-[clamp(0.15rem,1.2vw,1.25rem)] font-bold transition-colors duration-300 ${sizeClass}`}
-        style={{ color: digitColor }}
-      >
-        {/* Hours group */}
-        <div className="flex flex-col items-center">
-          <span className="inline-block min-w-[2ch] text-center">{formatted.hours}</span>
-          <span
-            className="font-display mt-[clamp(0.35rem,1.2vh,1rem)] text-[clamp(0.65rem,1.1vw,1rem)] font-bold tracking-[0.26em] uppercase"
-            style={{ color: labelColor }}
-          >
-            HOURS
-          </span>
-        </div>
+      <div className="grid w-full max-w-[min(94vw,106rem)] grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-x-[clamp(0.45rem,1.4vw,1.75rem)]">
+        {groups.map((group, idx) => (
+          <div key={group.label} className="contents">
+            {/* Recessed broadcast telemetry chamber for each HH / MM / SS pair */}
+            <div
+              className="mlh-digit-chamber relative flex flex-col items-center justify-center rounded-2xl border px-[clamp(0.4rem,1.5vw,2rem)] pt-[clamp(0.65rem,2.4vh,2rem)] pb-[clamp(0.55rem,1.8vh,1.5rem)] transition-colors duration-500 sm:rounded-3xl"
+              style={{ borderColor }}
+            >
+              {/* Top precision lighting accent line */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-[16%] top-0 h-[2.5px] rounded-full transition-colors duration-500"
+                style={{ backgroundColor: accentColor, opacity: 0.85 }}
+              />
 
-        {/* Colon 1 */}
-        <span
-          aria-hidden="true"
-          className="inline-block w-[0.6ch] -translate-y-[0.06em] text-center font-semibold transition-colors duration-300"
-          style={{ color: colonColor }}
-        >
-          :
-        </span>
+              <span
+                className="font-timer timer-digits-hero inline-block min-w-[2ch] text-center font-black transition-colors duration-300"
+                style={{ color: digitColor, textShadow: digitGlow }}
+              >
+                {group.value}
+              </span>
 
-        {/* Minutes group */}
-        <div className="flex flex-col items-center">
-          <span className="inline-block min-w-[2ch] text-center">{formatted.minutes}</span>
-          <span
-            className="font-display mt-[clamp(0.35rem,1.2vh,1rem)] text-[clamp(0.65rem,1.1vw,1rem)] font-bold tracking-[0.26em] uppercase"
-            style={{ color: labelColor }}
-          >
-            MINUTES
-          </span>
-        </div>
+              <span
+                className="font-display mt-[clamp(0.35rem,1.2vh,1rem)] text-[clamp(0.68rem,1.25vw,1.15rem)] font-extrabold tracking-[0.3em] uppercase transition-colors duration-300"
+                style={{
+                  color: isCritical
+                    ? "rgba(255, 107, 130, 0.95)"
+                    : isWarn10 || isWarn30
+                      ? "rgba(255, 223, 0, 0.88)"
+                      : "#96ACD0",
+                }}
+              >
+                {group.label}
+              </span>
+            </div>
 
-        {/* Colon 2 */}
-        <span
-          aria-hidden="true"
-          className="inline-block w-[0.6ch] -translate-y-[0.06em] text-center font-semibold transition-colors duration-300"
-          style={{ color: colonColor }}
-        >
-          :
-        </span>
-
-        {/* Seconds group */}
-        <div className="flex flex-col items-center">
-          <span className="inline-block min-w-[2ch] text-center">{formatted.seconds}</span>
-          <span
-            className="font-display mt-[clamp(0.35rem,1.2vh,1rem)] text-[clamp(0.65rem,1.1vw,1rem)] font-bold tracking-[0.26em] uppercase"
-            style={{ color: labelColor }}
-          >
-            SECONDS
-          </span>
-        </div>
+            {/* Precision colon separator */}
+            {idx < 2 && (
+              <div
+                aria-hidden="true"
+                className="flex flex-col items-center justify-center gap-[clamp(0.65rem,2.6vh,2.5rem)] pb-[clamp(1.1rem,2.6vh,2.4rem)]"
+              >
+                <span
+                  className="block h-[clamp(0.55rem,1.45vw,1.55rem)] w-[clamp(0.55rem,1.45vw,1.55rem)] rounded-sm transition-colors duration-300"
+                  style={{
+                    backgroundColor: accentColor,
+                    boxShadow: `0 0 18px ${accentColor}66`,
+                  }}
+                />
+                <span
+                  className="block h-[clamp(0.55rem,1.45vw,1.55rem)] w-[clamp(0.55rem,1.45vw,1.55rem)] rounded-sm transition-colors duration-300"
+                  style={{
+                    backgroundColor: accentColor,
+                    boxShadow: `0 0 18px ${accentColor}66`,
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );

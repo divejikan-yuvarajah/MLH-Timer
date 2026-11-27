@@ -19,14 +19,16 @@ interface FinishedScreenProps {
 }
 
 const ACCENT_PARTICLES = [
-  { x: -240, y: -120, color: "#FF1035", size: 8 },
-  { x: 250, y: -130, color: "#00C9EF", size: 7 },
-  { x: -190, y: 110, color: "#FFDF00", size: 7 },
-  { x: 210, y: 100, color: "#0066FF", size: 8 },
-  { x: -320, y: -20, color: "#00C9EF", size: 6 },
-  { x: 320, y: -15, color: "#FFDF00", size: 6 },
-  { x: -110, y: -170, color: "#FFDF00", size: 6 },
-  { x: 120, y: -165, color: "#FF1035", size: 6 },
+  { x: -310, y: -150, color: "#FF1035", size: 10 },
+  { x: 320, y: -160, color: "#00C9EF", size: 9 },
+  { x: -240, y: 140, color: "#FFDF00", size: 9 },
+  { x: 260, y: 130, color: "#0066FF", size: 10 },
+  { x: -420, y: -25, color: "#00C9EF", size: 7 },
+  { x: 420, y: -20, color: "#FFDF00", size: 7 },
+  { x: -140, y: -210, color: "#FFDF00", size: 8 },
+  { x: 150, y: -205, color: "#FF1035", size: 8 },
+  { x: -370, y: 90, color: "#FF1035", size: 7 },
+  { x: 370, y: 85, color: "#00C9EF", size: 7 },
 ] as const;
 
 export function FinishedScreen({
@@ -55,37 +57,35 @@ export function FinishedScreen({
       tl.fromTo(
         ".finish-bar",
         { scaleX: 0, opacity: 0 },
-        { scaleX: 1, opacity: 1, duration: 0.55, stagger: 0.08 }
+        { scaleX: 1, opacity: 1, duration: 0.55, stagger: 0.07 }
       )
         .fromTo(
           ".finish-headline",
-          { opacity: 0, y: 24, scale: 0.94 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.65 },
-          0.12
+          { opacity: 0, y: 26, scale: 0.9 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "expo.out" },
+          0.1
         )
         .fromTo(
           ".finish-reveal",
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.5, stagger: 0.09 },
-          0.32
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 },
+          0.28
         );
 
-      // Restrained one-time particle burst (never loops or obscures content)
+      // Restrained one-time geometric burst (never loops or obscures copy)
       gsap.fromTo(
         ".finish-particle",
         { x: 0, y: 0, scale: 0, opacity: 0 },
         {
           x: (i: number) => ACCENT_PARTICLES[i]?.x ?? 0,
           y: (i: number) => ACCENT_PARTICLES[i]?.y ?? 0,
-          scale: 1,
-          opacity: 0,
           keyframes: [
-            { opacity: 0.95, scale: 1.15, duration: 0.45 },
-            { opacity: 0, scale: 0.5, duration: 0.75 },
+            { opacity: 0.95, scale: 1.2, duration: 0.48 },
+            { opacity: 0, scale: 0.4, duration: 0.85 },
           ],
-          duration: 1.2,
+          duration: 1.33,
           ease: "power3.out",
-          stagger: 0.03,
+          stagger: 0.025,
         }
       );
 
@@ -99,16 +99,15 @@ export function FinishedScreen({
   return (
     <div
       ref={containerRef}
-      className="relative flex flex-1 flex-col items-center justify-between gap-3 py-1 text-center"
+      className="relative flex flex-1 flex-col items-center justify-between gap-2 py-0.5 text-center"
     >
-      {/* Top branding */}
+      {/* Top official branding */}
       <header className="w-full">
         <EventHeader compact isDemo={isDemo} headingLevel="p" />
       </header>
 
-      {/* Main completion focal zone */}
-      <div className="relative flex w-full max-w-4xl flex-col items-center justify-center gap-4 px-2">
-        {/* One-time restrained particles */}
+      {/* Center commanding completion stage */}
+      <div className="relative flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-3.5 px-2">
         {!reducedMotion && (
           <div
             aria-hidden="true"
@@ -129,41 +128,41 @@ export function FinishedScreen({
           </div>
         )}
 
-        {/* Tricolor broadcast accent rule */}
+        {/* Tricolor broadcast laser bar */}
         <div
           aria-hidden="true"
-          className="flex w-full max-w-md items-center justify-center gap-2"
+          className="flex w-full max-w-xl items-center justify-center gap-2.5"
         >
-          <span className="finish-bar h-1.5 flex-1 origin-center rounded-full bg-[#FF1035]" />
+          <span className="finish-bar h-1.5 flex-1 origin-right rounded-full bg-[#FF1035]" />
           <span className="finish-bar h-1.5 flex-1 origin-center rounded-full bg-[#00C9EF]" />
-          <span className="finish-bar h-1.5 flex-1 origin-center rounded-full bg-[#FFDF00]" />
+          <span className="finish-bar h-1.5 flex-1 origin-left rounded-full bg-[#FFDF00]" />
         </div>
 
-        <h1 className="finish-headline font-display m-0 text-[clamp(3.25rem,10.5vw,9.5rem)] leading-[0.95] font-black tracking-[0.06em] uppercase text-[#FF1035]">
+        <h1
+          className="finish-headline font-display m-0 text-[clamp(3.75rem,12vw,11rem)] leading-[0.92] font-black tracking-[0.06em] uppercase text-[#FF1035]"
+          style={{ textShadow: "0 0 54px rgba(255, 16, 53, 0.45)" }}
+        >
           TIME&apos;S UP!
         </h1>
 
-        <p className="finish-reveal font-display m-0 text-[clamp(1.25rem,3vw,2.6rem)] font-extrabold tracking-[0.2em] uppercase text-white">
+        <p className="finish-reveal font-display m-0 text-[clamp(1.35rem,3.2vw,2.75rem)] font-black tracking-[0.22em] uppercase text-white">
           HACKING HAS ENDED
         </p>
 
-        <p className="finish-reveal m-0 max-w-2xl text-[clamp(0.95rem,1.6vw,1.35rem)] font-medium text-[#C5D5EE]">
+        <p className="finish-reveal m-0 max-w-2xl text-[clamp(0.95rem,1.65vw,1.35rem)] font-medium text-[#C5D5EE]">
           Stop development and submit your project.
         </p>
 
-        {/* Zeroed competition clock */}
-        <div className="finish-reveal font-timer rounded-xl border border-[#FF1035]/45 bg-[#06164A]/70 px-6 py-2 text-[clamp(2rem,4.6vw,3.75rem)] font-bold tracking-[0.06em] text-white">
-          00:00:00
+        {/* Zeroed telemetry clock + optional QR side-by-side on desktop */}
+        <div className="finish-reveal mt-1 flex flex-wrap items-center justify-center gap-5">
+          <div className="mlh-digit-chamber font-timer rounded-2xl border border-[#FF1035]/55 px-7 py-2.5 text-[clamp(2.25rem,5vw,4.25rem)] font-black tracking-[0.06em] text-white">
+            00:00:00
+          </div>
+
+          {submissionUrl.trim() !== "" && <SubmissionQr url={submissionUrl} />}
         </div>
 
-        {/* Optional locally generated submission QR code (only when URL configured) */}
-        {submissionUrl.trim() !== "" && (
-          <div className="finish-reveal mt-1">
-            <SubmissionQr url={submissionUrl} />
-          </div>
-        )}
-
-        <p className="finish-reveal font-display mt-1 text-[clamp(1rem,2vw,1.65rem)] font-bold tracking-[0.22em] uppercase text-[#FFDF00]">
+        <p className="finish-reveal font-display mt-1 text-[clamp(1.05rem,2.1vw,1.75rem)] font-extrabold tracking-[0.24em] uppercase text-[#FFDF00]">
           THANK YOU, INNOVATORS!
         </p>
 
@@ -171,7 +170,7 @@ export function FinishedScreen({
           <button
             type="button"
             onClick={onNewSession}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#00C9EF]/55 bg-[#06164A]/90 px-5 py-2.5 text-sm font-bold tracking-[0.14em] uppercase text-white transition-colors hover:border-[#00C9EF] hover:bg-[#00C9EF]/15"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#00C9EF]/60 bg-[#06164A]/92 px-6 py-2.5 text-sm font-extrabold tracking-[0.14em] uppercase text-white shadow-lg transition-all hover:border-[#00C9EF] hover:bg-[#00C9EF]/18 active:scale-[0.98]"
           >
             <RotateCcw className="h-4 w-4 text-[#00C9EF]" aria-hidden="true" />
             <span>Start New Session</span>
@@ -180,7 +179,7 @@ export function FinishedScreen({
       </div>
 
       {/* Footer slogan */}
-      <footer className="pb-1">
+      <footer className="pb-0.5">
         <EventSlogan size="md" />
       </footer>
     </div>

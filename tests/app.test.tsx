@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EVENT_CONFIG } from "@/config/event";
 import { TimerApp } from "@/components/TimerApp";
 
-// Mock native <dialog> methods in JSDOM (JSDOM doesn't implement showModal/close natively)
 function installDialogPolyfill() {
   if (typeof HTMLDialogElement === "undefined") return;
   if (!HTMLDialogElement.prototype.showModal) {
@@ -41,20 +40,38 @@ describe("TimerApp UI integration flows", () => {
 
   async function renderHydrated() {
     const view = render(<TimerApp />);
-    // Flush queueMicrotask client hydration
     await act(async () => {
       await Promise.resolve();
     });
     return view;
   }
 
-  it("renders event branding, default 03:00:00 duration, presets, and rejects 00:00:00", async () => {
+  it("renders official brand logos, default 03:00:00 duration, volume controls, presets, and rejects 00:00:00", async () => {
     await renderHydrated();
+
+    // Official local brand assets
+    const mlhImg = screen.getByAltText("Major League Hacking") as HTMLImageElement;
+    const geminiImg = screen.getByAltText("Google Gemini") as HTMLImageElement;
+    const seuslImg = screen.getByAltText(
+      "South Eastern University of Sri Lanka"
+    ) as HTMLImageElement;
+    expect(mlhImg.getAttribute("src")).toBe("/branding/mlh-logo-white.svg");
+    expect(geminiImg.getAttribute("src")).toBe("/branding/gemini-logo-dark.svg");
+    expect(seuslImg.getAttribute("src")).toBe("/branding/seusl-logo.png");
 
     expect(screen.getByText(/MLH HACK DAY/i)).toBeTruthy();
     expect(screen.getByText(/IDEATE\./i)).toBeTruthy();
     expect(screen.getByText(/BUILD\./i)).toBeTruthy();
     expect(screen.getByText(/INNOVATE\./i)).toBeTruthy();
+
+    // Broadcast volume slider and Test Sound control
+    const volumeSlider = screen.getByLabelText(
+      "Broadcast audio volume"
+    ) as HTMLInputElement;
+    expect(volumeSlider.value).toBe("85");
+    fireEvent.change(volumeSlider, { target: { value: "60" } });
+    expect(volumeSlider.value).toBe("60");
+    expect(screen.getByRole("button", { name: /Test Sound/i })).toBeTruthy();
 
     const hoursInput = screen.getByLabelText("Hours") as HTMLInputElement;
     const minutesInput = screen.getByLabelText("Minutes") as HTMLInputElement;
@@ -89,12 +106,11 @@ describe("TimerApp UI integration flows", () => {
     fireEvent.change(minutesInput, { target: { value: "00" } });
     fireEvent.change(secondsInput, { target: { value: "14" } });
 
-    // Open Session Options and configure 2s prestart + submission URL
-    fireEvent.click(screen.getByRole("button", { name: /Session Options/i }));
-    fireEvent.change(screen.getByLabelText(/Launch Countdown/i), {
+    // Configure 2s prestart + submission URL directly on the widescreen console
+    fireEvent.change(screen.getByLabelText(/Launch \(s\)/i), {
       target: { value: "2" },
     });
-    fireEvent.change(screen.getByLabelText(/Project Submission URL/i), {
+    fireEvent.change(screen.getByLabelText(/Submission URL/i), {
       target: { value: "https://mlh-hackday-seusl.devpost.com" },
     });
 
@@ -108,7 +124,6 @@ describe("TimerApp UI integration flows", () => {
       vi.advanceTimersByTime(2000);
     });
     expect(screen.getByText("GO!")).toBeTruthy();
-    // 14s remaining initializes directly at the <=1 minute warning level without dumping stale banners
     expect(screen.getByText("FINAL MINUTE — PREPARE SUBMISSION")).toBeTruthy();
 
     // Advance 1.2s so GO overlay ends and we're at ~00:00:13
@@ -116,6 +131,9 @@ describe("TimerApp UI integration flows", () => {
       vi.advanceTimersByTime(1200);
     });
     expect(screen.queryByText("GO!")).toBeNull();
+
+    // Inline toolbar volume slider exists during presentation mode
+    expect(screen.getByLabelText("Audio volume")).toBeTruthy();
 
     // Pause -> PAUSED indicator appears
     fireEvent.click(screen.getByRole("button", { name: /Pause/i }));
@@ -150,21 +168,21 @@ describe("TimerApp UI integration flows", () => {
     expect(screen.getByText("00:00:00")).toBeTruthy();
     expect(screen.getByText("THANK YOU, INNOVATORS!")).toBeTruthy();
     expect(
-      screen.getByAltText(/QR code for project submission at https:\/\/mlh-hackday-seusl\.devpost\.com/i)
+      screen.getByAltText(
+        /QR code for project submission at https:\/\/mlh-hackday-seusl\.devpost\.com/i
+      )
     ).toBeTruthy();
   });
 
   it("isolates 30s Demo mode from overwriting localStorage competition state", async () => {
     await renderHydrated();
 
-    // Persist initial idle state check
     const before = window.localStorage.getItem(EVENT_CONFIG.storageKey);
 
     fireEvent.click(screen.getByRole("button", { name: /30s Demo/i }));
     expect(screen.getByText("DEMO REHEARSAL")).toBeTruthy();
     expect(screen.getByText("GET READY")).toBeTruthy();
 
-    // Storage must not contain a demo running/prestart session
     const after = window.localStorage.getItem(EVENT_CONFIG.storageKey);
     expect(after).toBe(before);
   });

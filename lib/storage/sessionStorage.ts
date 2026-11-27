@@ -71,6 +71,7 @@ function validateSettings(raw: unknown): TimerSettings | null {
     prestartDurationMs,
     customTitle,
     soundEnabled,
+    soundVolume,
     preferFullscreen,
     submissionUrl,
   } = raw;
@@ -87,6 +88,19 @@ function validateSettings(raw: unknown): TimerSettings | null {
   if (typeof preferFullscreen !== "boolean") return null;
   if (typeof submissionUrl !== "string") return null;
 
+  let normalizedVolume: number = EVENT_CONFIG.defaultSoundVolume;
+  if (soundVolume !== undefined) {
+    if (
+      typeof soundVolume !== "number" ||
+      !Number.isFinite(soundVolume) ||
+      soundVolume < 0 ||
+      soundVolume > 1
+    ) {
+      return null;
+    }
+    normalizedVolume = soundVolume;
+  }
+
   const urlCheck = validateSubmissionUrl(submissionUrl);
   if (!urlCheck.valid) return null;
 
@@ -95,6 +109,7 @@ function validateSettings(raw: unknown): TimerSettings | null {
     prestartDurationMs,
     customTitle: customTitle.slice(0, EVENT_CONFIG.maxCustomTitleLength),
     soundEnabled,
+    soundVolume: normalizedVolume,
     preferFullscreen,
     submissionUrl: urlCheck.normalized,
   };

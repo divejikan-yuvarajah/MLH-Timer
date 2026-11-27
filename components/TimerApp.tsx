@@ -347,6 +347,8 @@ export function TimerApp() {
             reducedMotion={reducedMotion}
             fullscreenSupported={fullscreen.isSupported}
             onUpdateSettings={timer.updateSettings}
+            onChangeVolume={timer.setSoundVolume}
+            onTestSound={timer.testSound}
             onStart={handleStartFromSetup}
             onStartDemo={handleRequestDemo}
             onOpenHelp={() => setHelpOpen(true)}
@@ -390,6 +392,7 @@ export function TimerApp() {
           phase={timer.state.phase}
           canAdjustTime={timer.view.canAdjustTime}
           soundEnabled={timer.state.settings.soundEnabled}
+          soundVolume={timer.state.settings.soundVolume}
           isFullscreen={fullscreen.isFullscreen}
           fullscreenSupported={fullscreen.isSupported}
           isSecondaryTab={timer.isSecondaryTab}
@@ -399,6 +402,7 @@ export function TimerApp() {
           onRequestReset={() => setConfirmIntent({ kind: "reset" })}
           onOpenSettings={() => setSettingsOpen(true)}
           onToggleSound={timer.toggleSound}
+          onChangeVolume={timer.setSoundVolume}
           onToggleFullscreen={() => void fullscreen.toggleFullscreen()}
           onOpenHelp={() => setHelpOpen(true)}
           onFocusChange={setToolbarFocused}
@@ -412,6 +416,7 @@ export function TimerApp() {
         settings={timer.state.settings}
         onClose={() => setSettingsOpen(false)}
         onSaveDisplaySettings={timer.updateSettings}
+        onTestSound={timer.testSound}
         onRequestReplaceSession={handleRequestReplaceSession}
       />
 

@@ -3,13 +3,13 @@
 interface CountdownRingProps {
   /** Fraction remaining between 0 and 1 */
   progress: number;
-  /** Stroke color */
+  /** Primary stroke color */
   accentColor: string;
-  /** Secondary subtle accent */
+  /** Track color */
   secondaryColor?: string;
 }
 
-const RADIUS = 188;
+const RADIUS = 212;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 export function CountdownRing({
@@ -23,51 +23,63 @@ export function CountdownRing({
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 420 420"
-      className="h-[clamp(16rem,min(62vw,58dvh),34rem)] w-[clamp(16rem,min(62vw,58dvh),34rem)] overflow-visible"
+      viewBox="0 0 480 480"
+      className="h-[clamp(20rem,min(74vw,68dvh),46rem)] w-[clamp(20rem,min(74vw,68dvh),46rem)] overflow-visible"
       fill="none"
     >
-      {/* Outer precision telemetry ring */}
+      {/* Outer precision telemetry dial ticks */}
       <circle
-        cx="210"
-        cy="210"
-        r="204"
-        stroke="rgba(132, 152, 184, 0.18)"
-        strokeWidth="1"
-        strokeDasharray="3 11"
+        cx="240"
+        cy="240"
+        r="234"
+        stroke="rgba(132, 152, 184, 0.24)"
+        strokeWidth="1.5"
+        strokeDasharray="2 10"
       />
 
-      {/* Base track */}
+      {/* Subtle inner decorative ring */}
       <circle
-        cx="210"
-        cy="210"
+        cx="240"
+        cy="240"
+        r="186"
+        stroke={accentColor}
+        strokeOpacity="0.16"
+        strokeWidth="1.25"
+        strokeDasharray="10 14"
+      />
+
+      {/* Base progress track */}
+      <circle
+        cx="240"
+        cy="240"
         r={RADIUS}
         stroke={secondaryColor}
-        strokeWidth="6"
+        strokeWidth="8"
       />
 
-      {/* Active progress arc */}
+      {/* Active high-impact progress arc */}
       <circle
-        cx="210"
-        cy="210"
+        cx="240"
+        cy="240"
         r={RADIUS}
         stroke={accentColor}
-        strokeWidth="7"
+        strokeWidth="9"
         strokeLinecap="round"
         strokeDasharray={CIRCUMFERENCE}
         strokeDashoffset={dashOffset}
-        transform="rotate(-90 210 210)"
+        transform="rotate(-90 240 240)"
         style={{
-          transition: "stroke 240ms ease, stroke-dashoffset 110ms linear",
+          filter: `drop-shadow(0 0 12px ${accentColor}77)`,
+          transition: "stroke 220ms ease, stroke-dashoffset 100ms linear",
         }}
       />
 
-      {/* Cardinal broadcast alignment ticks */}
-      <g stroke={accentColor} strokeWidth="2.5" opacity="0.65">
-        <line x1="210" y1="6" x2="210" y2="18" />
-        <line x1="210" y1="402" x2="210" y2="414" />
-        <line x1="6" y1="210" x2="18" y2="210" />
-        <line x1="402" y1="210" x2="414" y2="210" />
+      {/* Cardinal broadcast brackets */}
+      <g stroke={accentColor} strokeWidth="3" opacity="0.82">
+        <line x1="240" y1="2" x2="240" y2="18" />
+        <line x1="240" y1="462" x2="240" y2="478" />
+        <line x1="2" y1="240" x2="18" y2="240" />
+        <line x1="462" y1="240" x2="478" y2="240" />
       </g>
     </svg>
   );

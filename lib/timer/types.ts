@@ -16,6 +16,7 @@ export interface TimerSettings {
   prestartDurationMs: number;
   customTitle: string;
   soundEnabled: boolean;
+  soundVolume: number;
   preferFullscreen: boolean;
   submissionUrl: string;
 }

@@ -30,6 +30,7 @@ export function createDefaultSettings(): TimerSettings {
     prestartDurationMs: EVENT_CONFIG.defaultPrestartSeconds * 1000,
     customTitle: EVENT_CONFIG.defaultSessionTitle,
     soundEnabled: true,
+    soundVolume: EVENT_CONFIG.defaultSoundVolume,
     preferFullscreen: false,
     submissionUrl: "",
   };

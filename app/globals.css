@@ -11,14 +11,15 @@
   --white: #ffffff;
   --muted: #8498b8;
 
-  /* Typography stacks: local bold geometric display & crisp tabular numerals (zero network deps) */
+  /* Local geometric display & crisp tabular-numeral stacks (zero external font/CDN deps) */
   --font-display: "Bahnschrift", "Segoe UI Variable Display", "DIN Alternate", "Montserrat", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-timer: "JetBrains Mono", "Cascadia Mono", "Consolas", "SF Mono", "Bahnschrift", ui-monospace, system-ui, monospace;
+  --font-timer: "Bahnschrift", "JetBrains Mono", "Cascadia Mono", "Consolas", "SF Mono", ui-monospace, system-ui, monospace;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", "SF Mono", ui-monospace, monospace;
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Safe-area presentation margins (~4-6% on 16:9 projectors, tighter on small viewports) */
-  --stage-pad-x: clamp(1rem, 4.5vw, 5.5rem);
-  --stage-pad-y: clamp(0.875rem, 4vh, 3.25rem);
+  /* Balanced safe-area presentation padding (~3-4.5% on widescreen projectors) */
+  --stage-pad-x: clamp(1rem, 3.2vw, 4.25rem);
+  --stage-pad-y: clamp(0.75rem, 2.6vh, 2.25rem);
 }
 
 @layer base {
@@ -47,13 +48,11 @@
     overflow-x: hidden;
   }
 
-  /* High-contrast accessible focus indicator across all controls */
   :focus-visible {
     outline: 2.5px solid var(--cyan);
     outline-offset: 3px;
   }
 
-  /* Prevent iOS auto-zoom and preserve inherit typography on form fields */
   input,
   button,
   select,
@@ -97,18 +96,26 @@
   font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
 }
 
+.font-tech-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
 /* Native <dialog> modal scroll containment and styling (modern-web-guidance: dialog) */
 dialog.mlh-dialog {
   margin: auto;
   padding: 0;
-  border: 1px solid rgba(0, 201, 239, 0.3);
-  border-radius: 0.75rem;
-  background-color: #051138;
+  border: 1px solid rgba(0, 201, 239, 0.34);
+  border-radius: 0.85rem;
+  background: linear-gradient(165deg, #06174d 0%, #030b26 100%);
   color: var(--white);
-  width: min(92vw, 34rem);
-  max-height: min(88dvh, 46rem);
+  width: min(92vw, 36rem);
+  max-height: min(88dvh, 48rem);
   overflow-y: auto;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(0, 102, 255, 0.16);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(0, 102, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 dialog.mlh-dialog[open] {
@@ -121,7 +128,7 @@ dialog.mlh-dialog:modal {
 }
 
 dialog.mlh-dialog::backdrop {
-  background: rgba(3, 9, 31, 0.82);
+  background: rgba(2, 6, 22, 0.84);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -139,18 +146,40 @@ dialog.mlh-dialog::backdrop {
   white-space: nowrap;
 }
 
-/* Surface panel language matching poster depth without generic glassmorphism */
+/* Broadcast architectural surface panels with realistic depth & directional top rim lighting */
 .mlh-panel {
   background: linear-gradient(
-    160deg,
-    rgba(6, 22, 74, 0.92) 0%,
-    rgba(3, 9, 31, 0.96) 100%
+    165deg,
+    rgba(8, 28, 90, 0.88) 0%,
+    rgba(4, 13, 44, 0.94) 55%,
+    rgba(3, 9, 31, 0.97) 100%
   );
-  border: 1px solid rgba(0, 201, 239, 0.22);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+  border: 1px solid rgba(0, 201, 239, 0.24);
+  box-shadow:
+    0 20px 56px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Status pulse dot — opt-in motion only under prefers-reduced-motion: no-preference */
+.mlh-digit-chamber {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 28, 92, 0.62) 0%,
+    rgba(4, 13, 44, 0.82) 52%,
+    rgba(3, 9, 31, 0.92) 100%
+  );
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Accessible broadcast volume slider */
+input.mlh-range {
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+/* Status live pulse dot — opt-in motion only under prefers-reduced-motion: no-preference */
 .status-dot-live {
   position: relative;
 }
@@ -170,26 +199,24 @@ dialog.mlh-dialog::backdrop {
 @keyframes mlh-dot-ring {
   0% {
     transform: scale(0.75);
-    opacity: 0.75;
+    opacity: 0.78;
   }
   100% {
-    transform: scale(1.9);
+    transform: scale(2);
     opacity: 0;
   }
 }
 
-/* Responsive main timer sizing: adapts to both viewport width and height so 16:9, 4:3, 4K, 720p never clip */
+/* Massive main competition timer: targets ~80-90% of viewport width on 16:9 while height-clamped for 4:3/720p/4K */
 .timer-digits-hero {
-  font-size: clamp(3.25rem, min(14.8vw, 24.5dvh), 18.5rem);
-  line-height: 0.94;
-  letter-spacing: -0.02em;
+  font-size: clamp(3.6rem, min(18.6vw, 35.5dvh), 26rem);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
 }
 
-.timer-digits-hero--compact {
-  font-size: clamp(2.75rem, min(13vw, 21dvh), 16rem);
-}
-
+/* Monumental 10-second launch & final countdown numerals: ~55-68% of viewport height */
 .countdown-giant-digit {
-  font-size: clamp(7.5rem, min(32vw, 44dvh), 28rem);
-  line-height: 0.88;
+  font-size: clamp(10.5rem, min(42vw, 59dvh), 42rem);
+  line-height: 0.84;
+  letter-spacing: -0.03em;
 }

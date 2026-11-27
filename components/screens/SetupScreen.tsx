@@ -2,8 +2,6 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  ChevronDown,
-  ChevronUp,
   HelpCircle,
   Maximize2,
   Play,
@@ -29,6 +27,8 @@ interface SetupScreenProps {
   reducedMotion: boolean;
   fullscreenSupported: boolean;
   onUpdateSettings: (patch: Partial<TimerSettings>) => void;
+  onChangeVolume: (volume: number) => void;
+  onTestSound: () => void;
   onStart: (validatedSettings: TimerSettings) => void;
   onStartDemo: () => void;
   onOpenHelp: () => void;
@@ -39,6 +39,8 @@ export function SetupScreen({
   reducedMotion,
   fullscreenSupported,
   onUpdateSettings,
+  onChangeVolume,
+  onTestSound,
   onStart,
   onStartDemo,
   onOpenHelp,
@@ -52,7 +54,6 @@ export function SetupScreen({
   );
   const [customTitle, setCustomTitle] = useState(settings.customTitle);
   const [submissionUrl, setSubmissionUrl] = useState(settings.submissionUrl);
-  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [touched, setTouched] = useState({
     hours: false,
@@ -79,6 +80,7 @@ export function SetupScreen({
   const titleId = `${idPrefix}-title`;
   const urlId = `${idPrefix}-url`;
   const soundId = `${idPrefix}-sound`;
+  const volId = `${idPrefix}-volume`;
   const fsId = `${idPrefix}-fullscreen`;
   const errorSummaryId = `${idPrefix}-error`;
 
@@ -160,14 +162,12 @@ export function SetupScreen({
     }
 
     if (!prestartCheck.valid) {
-      setShowAdvanced(true);
-      requestAnimationFrame(() => prestartRef.current?.focus());
+      prestartRef.current?.focus();
       return;
     }
 
     if (!urlCheck.valid) {
-      setShowAdvanced(true);
-      requestAnimationFrame(() => urlRef.current?.focus());
+      urlRef.current?.focus();
       return;
     }
 
@@ -179,6 +179,7 @@ export function SetupScreen({
         customTitle.trim().slice(0, EVENT_CONFIG.maxCustomTitleLength) ||
         EVENT_CONFIG.defaultSessionTitle,
       soundEnabled: settings.soundEnabled,
+      soundVolume: settings.soundVolume,
       preferFullscreen: settings.preferFullscreen,
       submissionUrl: urlCheck.normalized,
     };
@@ -186,303 +187,336 @@ export function SetupScreen({
   };
 
   const currentValidMs = durationCheck.valid ? durationCheck.durationMs : -1;
+  const volumePercent = Math.round(settings.soundVolume * 100);
 
   return (
     <div
       ref={stageRef}
-      className="flex flex-1 flex-col items-center justify-between gap-4 py-1 sm:gap-5"
+      className="flex flex-1 flex-col items-center justify-between gap-3 py-0.5 sm:gap-4"
     >
-      {/* Top branding header */}
-      <header className="w-full pt-1">
+      {/* Top branding with official MLH, Google Gemini & SEUSL logos */}
+      <header className="w-full">
         <EventHeader headingLevel="h1" />
       </header>
 
-      {/* Main configuration panel */}
+      {/* Full-stage widescreen broadcast setup console */}
       <section
         aria-label="Timer configuration"
-        className="mlh-panel w-full max-w-[44rem] rounded-2xl p-5 sm:p-7"
+        className="w-full max-w-[min(94vw,76rem)]"
       >
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-          {/* Duration fields */}
-          <fieldset className="m-0 border-0 p-0">
-            <legend className="font-display mb-3 w-full text-center text-xs font-bold tracking-[0.22em] uppercase text-[#00C9EF] sm:text-sm">
-              Competition Duration
-            </legend>
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="mlh-panel grid gap-5 rounded-2xl p-5 sm:p-6 lg:grid-cols-[1.35fr_1fr] lg:gap-7 lg:p-7"
+        >
+          {/* LEFT PRIMARY COLUMN: Massive Duration Stage + Presets + Primary Launch CTA */}
+          <div className="flex flex-col justify-between gap-5">
+            <fieldset className="m-0 border-0 p-0">
+              <legend className="font-display mb-3 flex w-full items-center justify-between text-xs font-bold tracking-[0.22em] uppercase text-[#00C9EF] sm:text-sm">
+                <span>Competition Duration</span>
+                <span className="font-tech-mono text-[0.72rem] font-semibold text-[#8498B8]">
+                  HH : MM : SS
+                </span>
+              </legend>
 
-            <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-end gap-2 sm:gap-3">
-              {/* Hours */}
-              <div className="flex flex-col items-center gap-1.5">
-                <label
-                  htmlFor={hoursId}
-                  className="font-display text-[0.7rem] font-bold tracking-[0.2em] uppercase text-[#8498B8]"
+              <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-end gap-2 sm:gap-3">
+                {/* Hours */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <label
+                    htmlFor={hoursId}
+                    className="font-display text-[0.72rem] font-bold tracking-[0.22em] uppercase text-[#95AACE]"
+                  >
+                    Hours
+                  </label>
+                  <input
+                    ref={hoursRef}
+                    id={hoursId}
+                    name="hours"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    spellCheck={false}
+                    maxLength={2}
+                    enterKeyHint="next"
+                    value={hours}
+                    onChange={(e) => setHours(e.target.value)}
+                    onBlur={() => handleDurationBlur("hours")}
+                    aria-invalid={showHoursError || showTotalError || undefined}
+                    aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
+                    className={`font-timer min-h-[72px] w-full rounded-xl border bg-[#03091F]/92 px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-white shadow-inner transition-colors ${
+                      showHoursError || showTotalError
+                        ? "border-[#FF1035]"
+                        : "border-[#00C9EF]/38 hover:border-[#00C9EF]/75 focus:border-[#00C9EF]"
+                    }`}
+                  />
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="font-timer pb-4 text-[clamp(2rem,4vw,3.5rem)] font-black text-[#00C9EF]"
                 >
-                  Hours
-                </label>
-                <input
-                  ref={hoursRef}
-                  id={hoursId}
-                  name="hours"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={2}
-                  enterKeyHint="next"
-                  value={hours}
-                  onChange={(e) => setHours(e.target.value)}
-                  onBlur={() => handleDurationBlur("hours")}
-                  aria-invalid={showHoursError || showTotalError || undefined}
-                  aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                  className={`font-timer min-h-[56px] w-full rounded-xl border bg-[#03091F]/90 px-2 py-2.5 text-center text-[clamp(2rem,4.5vw,3.25rem)] font-bold text-white transition-colors ${
-                    showHoursError || showTotalError
-                      ? "border-[#FF1035]"
-                      : "border-[#00C9EF]/35 hover:border-[#00C9EF]/70 focus:border-[#00C9EF]"
-                  }`}
-                />
+                  :
+                </span>
+
+                {/* Minutes */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <label
+                    htmlFor={minutesId}
+                    className="font-display text-[0.72rem] font-bold tracking-[0.22em] uppercase text-[#95AACE]"
+                  >
+                    Minutes
+                  </label>
+                  <input
+                    ref={minutesRef}
+                    id={minutesId}
+                    name="minutes"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    spellCheck={false}
+                    maxLength={2}
+                    enterKeyHint="next"
+                    value={minutes}
+                    onChange={(e) => setMinutes(e.target.value)}
+                    onBlur={() => handleDurationBlur("minutes")}
+                    aria-invalid={showMinutesError || showTotalError || undefined}
+                    aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
+                    className={`font-timer min-h-[72px] w-full rounded-xl border bg-[#03091F]/92 px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-white shadow-inner transition-colors ${
+                      showMinutesError || showTotalError
+                        ? "border-[#FF1035]"
+                        : "border-[#00C9EF]/38 hover:border-[#00C9EF]/75 focus:border-[#00C9EF]"
+                    }`}
+                  />
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="font-timer pb-4 text-[clamp(2rem,4vw,3.5rem)] font-black text-[#00C9EF]"
+                >
+                  :
+                </span>
+
+                {/* Seconds */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <label
+                    htmlFor={secondsId}
+                    className="font-display text-[0.72rem] font-bold tracking-[0.22em] uppercase text-[#95AACE]"
+                  >
+                    Seconds
+                  </label>
+                  <input
+                    ref={secondsRef}
+                    id={secondsId}
+                    name="seconds"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    spellCheck={false}
+                    maxLength={2}
+                    enterKeyHint="go"
+                    value={seconds}
+                    onChange={(e) => setSeconds(e.target.value)}
+                    onBlur={() => handleDurationBlur("seconds")}
+                    aria-invalid={showSecondsError || showTotalError || undefined}
+                    aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
+                    className={`font-timer min-h-[72px] w-full rounded-xl border bg-[#03091F]/92 px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-white shadow-inner transition-colors ${
+                      showSecondsError || showTotalError
+                        ? "border-[#FF1035]"
+                        : "border-[#00C9EF]/38 hover:border-[#00C9EF]/75 focus:border-[#00C9EF]"
+                    }`}
+                  />
+                </div>
               </div>
+            </fieldset>
 
-              <span
-                aria-hidden="true"
-                className="font-timer pb-2.5 text-[clamp(1.75rem,3.6vw,2.75rem)] font-bold text-[#00C9EF]"
-              >
-                :
-              </span>
-
-              {/* Minutes */}
-              <div className="flex flex-col items-center gap-1.5">
-                <label
-                  htmlFor={minutesId}
-                  className="font-display text-[0.7rem] font-bold tracking-[0.2em] uppercase text-[#8498B8]"
-                >
-                  Minutes
-                </label>
-                <input
-                  ref={minutesRef}
-                  id={minutesId}
-                  name="minutes"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={2}
-                  enterKeyHint="next"
-                  value={minutes}
-                  onChange={(e) => setMinutes(e.target.value)}
-                  onBlur={() => handleDurationBlur("minutes")}
-                  aria-invalid={showMinutesError || showTotalError || undefined}
-                  aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                  className={`font-timer min-h-[56px] w-full rounded-xl border bg-[#03091F]/90 px-2 py-2.5 text-center text-[clamp(2rem,4.5vw,3.25rem)] font-bold text-white transition-colors ${
-                    showMinutesError || showTotalError
-                      ? "border-[#FF1035]"
-                      : "border-[#00C9EF]/35 hover:border-[#00C9EF]/70 focus:border-[#00C9EF]"
-                  }`}
-                />
-              </div>
-
-              <span
-                aria-hidden="true"
-                className="font-timer pb-2.5 text-[clamp(1.75rem,3.6vw,2.75rem)] font-bold text-[#00C9EF]"
-              >
-                :
-              </span>
-
-              {/* Seconds */}
-              <div className="flex flex-col items-center gap-1.5">
-                <label
-                  htmlFor={secondsId}
-                  className="font-display text-[0.7rem] font-bold tracking-[0.2em] uppercase text-[#8498B8]"
-                >
-                  Seconds
-                </label>
-                <input
-                  ref={secondsRef}
-                  id={secondsId}
-                  name="seconds"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={2}
-                  enterKeyHint="go"
-                  value={seconds}
-                  onChange={(e) => setSeconds(e.target.value)}
-                  onBlur={() => handleDurationBlur("seconds")}
-                  aria-invalid={showSecondsError || showTotalError || undefined}
-                  aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                  className={`font-timer min-h-[56px] w-full rounded-xl border bg-[#03091F]/90 px-2 py-2.5 text-center text-[clamp(2rem,4.5vw,3.25rem)] font-bold text-white transition-colors ${
-                    showSecondsError || showTotalError
-                      ? "border-[#FF1035]"
-                      : "border-[#00C9EF]/35 hover:border-[#00C9EF]/70 focus:border-[#00C9EF]"
-                  }`}
-                />
+            {/* Quick Presets */}
+            <div>
+              <p className="mb-2 text-[0.72rem] font-bold tracking-[0.2em] uppercase text-[#95AACE]">
+                Quick Presets
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {DURATION_PRESETS.map((preset) => {
+                  const isSelected = currentValidMs === preset.durationMs;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyPreset(preset.durationMs)}
+                      aria-pressed={isSelected}
+                      className={`min-h-[44px] rounded-lg border px-2 py-2 text-xs font-bold tracking-wide transition-all active:scale-[0.98] sm:text-sm ${
+                        isSelected
+                          ? "border-[#00C9EF] bg-[#00C9EF]/20 text-white shadow-[0_0_16px_rgba(0,201,239,0.25)]"
+                          : "border-white/12 bg-[#03091F]/75 text-[#B8C7E0] hover:border-[#00C9EF]/55 hover:text-white"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </fieldset>
 
-          {/* Presets */}
-          <div>
-            <p className="mb-2 text-center text-[0.72rem] font-semibold tracking-[0.18em] uppercase text-[#8498B8]">
-              Quick Presets
-            </p>
-            <div className="grid grid-cols-4 gap-2">
-              {DURATION_PRESETS.map((preset) => {
-                const isSelected = currentValidMs === preset.durationMs;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => applyPreset(preset.durationMs)}
-                    aria-pressed={isSelected}
-                    className={`min-h-[44px] rounded-lg border px-2 py-2 text-xs font-semibold tracking-wide transition-colors sm:text-sm ${
-                      isSelected
-                        ? "border-[#00C9EF] bg-[#00C9EF]/18 text-white"
-                        : "border-white/12 bg-[#03091F]/70 text-[#B8C7E0] hover:border-[#00C9EF]/50 hover:text-white"
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
+            {activeErrorMessage && (
+              <div
+                id={errorSummaryId}
+                role="alert"
+                className="rounded-lg border border-[#FF1035]/75 bg-[#FF1035]/15 px-3.5 py-2.5 text-sm font-medium text-[#FFD3DA]"
+              >
+                {activeErrorMessage}
+              </div>
+            )}
+
+            {/* Primary Launch & Demo Rehearsal Actions */}
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="font-display inline-flex min-h-[56px] flex-1 items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#0066FF] via-[#0099FF] to-[#00C9EF] px-6 py-3 text-base font-black tracking-[0.18em] uppercase text-[#03091F] shadow-[0_8px_28px_rgba(0,201,239,0.34)] transition-all hover:brightness-110 active:scale-[0.985] disabled:opacity-60 sm:text-lg"
+              >
+                <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+                <span>Start Countdown</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onStartDemo}
+                className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-[#FFDF00]/55 bg-[#FFDF00]/12 px-5 py-3 text-sm font-extrabold tracking-wider uppercase text-[#FFDF00] transition-all hover:bg-[#FFDF00]/22 active:scale-[0.985]"
+              >
+                <PlayCircle className="h-4.5 w-4.5" aria-hidden="true" />
+                <span>30s Demo</span>
+              </button>
             </div>
           </div>
 
-          {/* Inline validation error */}
-          {activeErrorMessage && (
-            <div
-              id={errorSummaryId}
-              role="alert"
-              className="rounded-lg border border-[#FF1035]/70 bg-[#FF1035]/15 px-3.5 py-2.5 text-sm font-medium text-[#FFD3DA]"
-            >
-              {activeErrorMessage}
-            </div>
-          )}
-
-          {/* Quick Preferences Row + Expandable Event Options */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-white/10 py-3">
-            <div className="flex flex-wrap items-center gap-4">
-              <label
-                htmlFor={soundId}
-                className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-white/90 select-none"
-              >
-                <input
-                  id={soundId}
-                  type="checkbox"
-                  checked={settings.soundEnabled}
-                  onChange={(e) =>
-                    onUpdateSettings({ soundEnabled: e.target.checked })
-                  }
-                  className="h-4 w-4 accent-[#00C9EF]"
-                />
-                {settings.soundEnabled ? (
-                  <Volume2 className="h-4 w-4 text-[#00C9EF]" aria-hidden="true" />
-                ) : (
-                  <VolumeX className="h-4 w-4 text-[#8498B8]" aria-hidden="true" />
-                )}
-                <span>Sound Cues</span>
-              </label>
-
-              {fullscreenSupported && (
+          {/* RIGHT BROADCAST DECK: Audio Console + Session Options */}
+          <div className="flex flex-col justify-between gap-4 border-t border-white/10 pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
+            {/* Audio Console */}
+            <div className="rounded-xl border border-white/10 bg-[#03091F]/70 p-3.5">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
                 <label
-                  htmlFor={fsId}
-                  className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-white/90 select-none"
+                  htmlFor={soundId}
+                  className="flex cursor-pointer items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-white select-none"
                 >
                   <input
-                    id={fsId}
+                    id={soundId}
                     type="checkbox"
-                    checked={settings.preferFullscreen}
+                    checked={settings.soundEnabled}
                     onChange={(e) =>
-                      onUpdateSettings({ preferFullscreen: e.target.checked })
+                      onUpdateSettings({ soundEnabled: e.target.checked })
                     }
                     className="h-4 w-4 accent-[#00C9EF]"
                   />
-                  <Maximize2 className="h-4 w-4 text-[#00C9EF]" aria-hidden="true" />
-                  <span>Auto Fullscreen</span>
+                  {settings.soundEnabled ? (
+                    <Volume2 className="h-4 w-4 text-[#00C9EF]" aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="h-4 w-4 text-[#8498B8]" aria-hidden="true" />
+                  )}
+                  <span>Broadcast Audio</span>
                 </label>
-              )}
+
+                <button
+                  type="button"
+                  onClick={onTestSound}
+                  className="min-h-[34px] rounded-md border border-[#00C9EF]/45 bg-[#00C9EF]/12 px-2.5 py-1 text-[0.7rem] font-bold tracking-wider uppercase text-[#00C9EF] transition-colors hover:bg-[#00C9EF]/25"
+                >
+                  Test Sound
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor={volId}
+                  className="text-[0.7rem] font-semibold tracking-wider uppercase text-[#8498B8]"
+                >
+                  Volume
+                </label>
+                <input
+                  id={volId}
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={settings.soundEnabled ? volumePercent : 0}
+                  onChange={(e) =>
+                    onChangeVolume(Number.parseInt(e.target.value, 10) / 100)
+                  }
+                  aria-label="Broadcast audio volume"
+                  className="mlh-range h-2 flex-1"
+                />
+                <span className="font-tech-mono w-10 text-right text-xs font-bold text-white">
+                  {settings.soundEnabled ? `${volumePercent}%` : "Mute"}
+                </span>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowAdvanced((v) => !v)}
-              aria-expanded={showAdvanced}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/15 bg-[#03091F]/65 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase text-[#B8C7E0] transition-colors hover:border-[#00C9EF]/50 hover:text-white"
-            >
-              <span>Session Options</span>
-              {showAdvanced ? (
-                <ChevronUp className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-
-          {/* Expandable Session Options: Pre-start seconds, Custom Title, Submission QR URL */}
-          {showAdvanced && (
-            <div className="grid gap-3.5 rounded-xl border border-white/10 bg-[#03091F]/65 p-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor={titleId}
-                  className="text-xs font-semibold tracking-wider uppercase text-[#8498B8]"
-                >
-                  Custom Session Title
-                </label>
-                <input
-                  id={titleId}
-                  name="customTitle"
-                  type="text"
-                  maxLength={EVENT_CONFIG.maxCustomTitleLength}
-                  value={customTitle}
-                  onChange={(e) => setCustomTitle(e.target.value)}
-                  onBlur={() =>
-                    onUpdateSettings({
-                      customTitle:
-                        customTitle.trim() || EVENT_CONFIG.defaultSessionTitle,
-                    })
-                  }
-                  placeholder="HACKING IN PROGRESS"
-                  className="min-h-[48px] rounded-lg border border-white/18 bg-[#051138] px-3 py-2 text-sm text-white placeholder:text-[#8498B8]/60 focus:border-[#00C9EF]"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor={prestartId}
-                  className="text-xs font-semibold tracking-wider uppercase text-[#8498B8]"
-                >
-                  Launch Countdown (0–60 sec)
-                </label>
-                <input
-                  ref={prestartRef}
-                  id={prestartId}
-                  name="prestartSeconds"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={2}
-                  value={prestartSecs}
-                  onChange={(e) => setPrestartSecs(e.target.value)}
-                  onBlur={() => {
-                    setTouched((prev) => ({ ...prev, prestart: true }));
-                    const res = validatePrestartInput(prestartSecs);
-                    if (res.valid) {
-                      onUpdateSettings({ prestartDurationMs: res.prestartMs });
+            {/* Session Options (immediately visible on widescreen, zero extra clicks) */}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="grid grid-cols-[1fr_6.5rem] gap-2.5">
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor={titleId}
+                    className="text-[0.7rem] font-bold tracking-[0.16em] uppercase text-[#95AACE]"
+                  >
+                    Session Title
+                  </label>
+                  <input
+                    id={titleId}
+                    name="customTitle"
+                    type="text"
+                    maxLength={EVENT_CONFIG.maxCustomTitleLength}
+                    value={customTitle}
+                    onChange={(e) => setCustomTitle(e.target.value)}
+                    onBlur={() =>
+                      onUpdateSettings({
+                        customTitle:
+                          customTitle.trim() || EVENT_CONFIG.defaultSessionTitle,
+                      })
                     }
-                  }}
-                  aria-invalid={showPrestartError || undefined}
-                  className={`font-timer min-h-[48px] rounded-lg border bg-[#051138] px-3 py-2 text-sm text-white ${
-                    showPrestartError
-                      ? "border-[#FF1035]"
-                      : "border-white/18 focus:border-[#00C9EF]"
-                  }`}
-                />
+                    placeholder="HACKING IN PROGRESS"
+                    className="min-h-[44px] rounded-lg border border-white/16 bg-[#03091F]/85 px-3 py-2 text-sm text-white placeholder:text-[#8498B8]/55 focus:border-[#00C9EF]"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor={prestartId}
+                    className="text-[0.7rem] font-bold tracking-[0.14em] uppercase text-[#95AACE]"
+                  >
+                    Launch (s)
+                  </label>
+                  <input
+                    ref={prestartRef}
+                    id={prestartId}
+                    name="prestartSeconds"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={2}
+                    value={prestartSecs}
+                    onChange={(e) => setPrestartSecs(e.target.value)}
+                    onBlur={() => {
+                      setTouched((prev) => ({ ...prev, prestart: true }));
+                      const res = validatePrestartInput(prestartSecs);
+                      if (res.valid) {
+                        onUpdateSettings({ prestartDurationMs: res.prestartMs });
+                      }
+                    }}
+                    aria-invalid={showPrestartError || undefined}
+                    className={`font-timer min-h-[44px] rounded-lg border bg-[#03091F]/85 px-2 py-2 text-center text-base font-bold text-white ${
+                      showPrestartError
+                        ? "border-[#FF1035]"
+                        : "border-white/16 focus:border-[#00C9EF]"
+                    }`}
+                  />
+                </div>
               </div>
 
-              <div className="flex flex-col gap-1 sm:col-span-2">
+              <div className="flex flex-col gap-1">
                 <label
                   htmlFor={urlId}
-                  className="text-xs font-semibold tracking-wider uppercase text-[#8498B8]"
+                  className="text-[0.7rem] font-bold tracking-[0.14em] uppercase text-[#95AACE]"
                 >
-                  Optional Project Submission URL (shows QR code on completion)
+                  Submission URL (Completion QR)
                 </label>
                 <input
                   ref={urlRef}
@@ -504,49 +538,47 @@ export function SetupScreen({
                   }}
                   placeholder="https://mlh-hackday-seusl.devpost.com"
                   aria-invalid={showUrlError || undefined}
-                  className={`min-h-[48px] rounded-lg border bg-[#051138] px-3 py-2 text-sm text-white placeholder:text-[#8498B8]/55 ${
+                  className={`min-h-[44px] rounded-lg border bg-[#03091F]/85 px-3 py-2 text-sm text-white placeholder:text-[#8498B8]/55 ${
                     showUrlError
                       ? "border-[#FF1035]"
-                      : "border-white/18 focus:border-[#00C9EF]"
+                      : "border-white/16 focus:border-[#00C9EF]"
                   }`}
                 />
               </div>
             </div>
-          )}
 
-          {/* Action buttons */}
-          <div className="flex flex-col gap-2.5 sm:flex-row">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="font-display inline-flex min-h-[54px] flex-1 items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#0066FF] to-[#00C9EF] px-6 py-3 text-base font-extrabold tracking-[0.16em] uppercase text-[#03091F] shadow-lg transition-transform hover:brightness-110 active:scale-[0.99] disabled:opacity-60 sm:text-lg"
-            >
-              <Play className="h-5 w-5 fill-current" aria-hidden="true" />
-              <span>Start Countdown</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onStartDemo}
-              className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-xl border border-[#FFDF00]/50 bg-[#FFDF00]/10 px-4 py-3 text-sm font-bold tracking-wider uppercase text-[#FFDF00] transition-colors hover:bg-[#FFDF00]/20"
-            >
-              <PlayCircle className="h-4 w-4" aria-hidden="true" />
-              <span>30s Demo</span>
-            </button>
+            {fullscreenSupported && (
+              <label
+                htmlFor={fsId}
+                className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-lg border border-white/10 bg-[#03091F]/60 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase text-white/90 select-none hover:border-[#00C9EF]/45"
+              >
+                <input
+                  id={fsId}
+                  type="checkbox"
+                  checked={settings.preferFullscreen}
+                  onChange={(e) =>
+                    onUpdateSettings({ preferFullscreen: e.target.checked })
+                  }
+                  className="h-4 w-4 accent-[#00C9EF]"
+                />
+                <Maximize2 className="h-3.5 w-3.5 text-[#00C9EF]" aria-hidden="true" />
+                <span>Auto-Enter Fullscreen on Start</span>
+              </label>
+            )}
           </div>
         </form>
       </section>
 
       {/* Bottom slogan + shortcut guide trigger */}
-      <footer className="flex w-full flex-col items-center gap-2 pb-1">
+      <footer className="flex w-full max-w-[min(94vw,76rem)] flex-wrap items-center justify-between gap-2 pb-0.5">
         <EventSlogan size="md" />
         <button
           type="button"
           onClick={onOpenHelp}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-[#8498B8] transition-colors hover:bg-white/5 hover:text-white"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/10 bg-[#05123A]/65 px-3 py-1.5 text-xs font-semibold text-[#A9BCDB] transition-colors hover:border-[#00C9EF]/50 hover:text-white"
         >
-          <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Keyboard Shortcuts &amp; Organiser Guide</span>
+          <HelpCircle className="h-3.5 w-3.5 text-[#00C9EF]" aria-hidden="true" />
+          <span>Shortcuts &amp; Guide (?)</span>
         </button>
       </footer>
     </div>

@@ -51,6 +51,8 @@ export interface UseTimerReturn {
   adjustTime: (deltaMs: number) => void;
   resetToIdle: () => void;
   toggleSound: () => void;
+  setSoundVolume: (volume: number) => void;
+  testSound: () => void;
   dismissClockWarning: () => void;
   dismissAnnouncement: () => void;
 }
@@ -106,7 +108,7 @@ export function useTimer(): UseTimerReturn {
 
   // Secondary tab is always muted so two tabs never emit duplicate audio
   const effectiveAudioEnabled = state.settings.soundEnabled && !isSecondaryTab;
-  const audio = useAudio(effectiveAudioEnabled);
+  const audio = useAudio(effectiveAudioEnabled, state.settings.soundVolume);
 
   const shouldKeepAwake =
     hydrated &&
@@ -403,6 +405,26 @@ export function useTimer(): UseTimerReturn {
     dispatch({ type: "UPDATE_SETTINGS", patch: { soundEnabled: next } });
   }, [audio]);
 
+  const setSoundVolume = useCallback(
+    (volume: number) => {
+      const clamped = Math.max(0, Math.min(1, volume));
+      if (clamped > 0 && !stateRef.current.settings.soundEnabled) {
+        void audio.unlock();
+        dispatch({
+          type: "UPDATE_SETTINGS",
+          patch: { soundVolume: clamped, soundEnabled: true },
+        });
+      } else {
+        dispatch({ type: "UPDATE_SETTINGS", patch: { soundVolume: clamped } });
+      }
+    },
+    [audio]
+  );
+
+  const testSound = useCallback(() => {
+    audio.playTestTone();
+  }, [audio]);
+
   const dismissStorageNotice = useCallback(() => setStorageNotice(null), []);
   const dismissClockWarning = useCallback(
     () => dispatch({ type: "DISMISS_CLOCK_WARNING" }),
@@ -434,6 +456,8 @@ export function useTimer(): UseTimerReturn {
     adjustTime,
     resetToIdle,
     toggleSound,
+    setSoundVolume,
+    testSound,
     dismissClockWarning,
     dismissAnnouncement,
   };

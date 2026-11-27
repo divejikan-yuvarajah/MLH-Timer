@@ -22,18 +22,18 @@ export function ProgressBar({
     warningLevel === "final10" ||
     warningLevel === "warn5" ||
     warningLevel === "finished"
-      ? "var(--red)"
+      ? "#FF1035"
       : warningLevel === "warn10" || warningLevel === "warn30"
-        ? "var(--yellow)"
-        : "var(--cyan)";
+        ? "#FFDF00"
+        : "#00C9EF";
 
   return (
-    <div className="mx-auto w-full max-w-[min(84vw,74rem)]">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#8498B8] sm:text-sm">
-        <span className="flex items-center gap-2">
-          <span>Remaining</span>
+    <div className="mx-auto w-full max-w-[min(94vw,104rem)]">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-[0.16em] uppercase text-[#95AACE] sm:text-sm">
+        <span className="flex items-center gap-2.5">
+          <span>Time Remaining</span>
           <span
-            className="font-timer font-bold text-white"
+            className="font-tech-mono rounded bg-[#06164A] px-2 py-0.5 text-sm font-bold ring-1 ring-white/10"
             style={{ color: barColor }}
           >
             {rounded}%
@@ -41,28 +41,28 @@ export function ProgressBar({
         </span>
 
         {phase === "running" && endAtMs !== null && (
-          <span className="font-timer text-xs text-[#8498B8] sm:text-sm">
+          <span className="font-tech-mono text-xs text-[#95AACE] sm:text-sm">
             Scheduled End:{" "}
-            <strong className="font-semibold text-white/90">
+            <strong className="font-bold text-white">
               {formatLocalClockTime(endAtMs)}
             </strong>
           </span>
         )}
         {phase === "paused" && (
-          <span className="font-semibold text-[#FFDF00]">
+          <span className="font-bold text-[#FFDF00]">
             Clock Frozen — Press Space to Resume
           </span>
         )}
       </div>
 
-      {/* Track */}
+      {/* Precision telemetry progress bar */}
       <div
         role="progressbar"
         aria-label="Competition time remaining"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={rounded}
-        className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#06164A] ring-1 ring-white/10"
+        className="relative h-3 w-full overflow-hidden rounded-full bg-[#06164A]/95 ring-1 ring-white/14"
       >
         <div
           className="h-full origin-left rounded-full transition-[transform,background-color] duration-300 ease-out"
@@ -70,6 +70,7 @@ export function ProgressBar({
             width: "100%",
             transform: `scaleX(${clamped / 100})`,
             backgroundColor: barColor,
+            boxShadow: `0 0 18px ${barColor}88`,
           }}
         />
       </div>

@@ -78,6 +78,21 @@ describe("Persisted session storage & validation", () => {
         settings: { ...base.settings, submissionUrl: "javascript:alert(1)" },
       })
     ).toBeNull();
+    expect(
+      validatePersistedSession({
+        ...base,
+        settings: { ...base.settings, soundVolume: 1.5 },
+      })
+    ).toBeNull();
+
+    // Backward-compatible: records without soundVolume default safely to defaultSoundVolume
+    const legacySettings = { ...base.settings } as Record<string, unknown>;
+    delete legacySettings.soundVolume;
+    const migrated = validatePersistedSession({
+      ...base,
+      settings: legacySettings,
+    });
+    expect(migrated?.settings.soundVolume).toBe(EVENT_CONFIG.defaultSoundVolume);
   });
 
   it("handles unavailable or quota-throwing storage without throwing", () => {
