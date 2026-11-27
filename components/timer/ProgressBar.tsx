@@ -28,21 +28,18 @@ export function ProgressBar({
         : "#00C9EF";
 
   return (
-    <div className="mx-auto w-full max-w-[min(94vw,104rem)]">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-[0.16em] uppercase text-[#95AACE] sm:text-sm">
-        <span className="flex items-center gap-2.5">
-          <span>Time Remaining</span>
-          <span
-            className="font-tech-mono rounded bg-[#06164A] px-2 py-0.5 text-sm font-bold ring-1 ring-white/10"
-            style={{ color: barColor }}
-          >
+    <div className="mx-auto w-full max-w-[min(96vw,116rem)]">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-[0.16em] uppercase text-[#8498B8] sm:text-sm">
+        <span className="flex items-center gap-2">
+          <span>Remaining</span>
+          <span className="font-tech-mono font-bold" style={{ color: barColor }}>
             {rounded}%
           </span>
         </span>
 
         {phase === "running" && endAtMs !== null && (
-          <span className="font-tech-mono text-xs text-[#95AACE] sm:text-sm">
-            Scheduled End:{" "}
+          <span className="font-tech-mono text-xs text-[#8498B8] sm:text-sm">
+            Ends at{" "}
             <strong className="font-bold text-white">
               {formatLocalClockTime(endAtMs)}
             </strong>
@@ -55,14 +52,14 @@ export function ProgressBar({
         )}
       </div>
 
-      {/* Precision telemetry progress bar */}
+      {/* Flat precision track & fill */}
       <div
         role="progressbar"
         aria-label="Competition time remaining"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={rounded}
-        className="relative h-3 w-full overflow-hidden rounded-full bg-[#06164A]/95 ring-1 ring-white/14"
+        className="relative h-2 w-full overflow-hidden rounded-full bg-[#06164A]"
       >
         <div
           className="h-full origin-left rounded-full transition-[transform,background-color] duration-300 ease-out"
@@ -70,7 +67,6 @@ export function ProgressBar({
             width: "100%",
             transform: `scaleX(${clamped / 100})`,
             backgroundColor: barColor,
-            boxShadow: `0 0 18px ${barColor}88`,
           }}
         />
       </div>

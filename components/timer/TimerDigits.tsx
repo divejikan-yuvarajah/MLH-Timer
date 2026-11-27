@@ -17,48 +17,32 @@ export function TimerDigits({
   const isWarn10 = warningLevel === "warn10";
   const isWarn30 = warningLevel === "warn30";
 
-  // High-contrast ink palette engineered specifically for crisp WHITE scoreboard boxes (12:1+ contrast)
+  // High-contrast ink palette engineered for pure WHITE (#FFFFFF) scoreboard cards
   const digitColor = isPaused
     ? "#334155"
     : isCritical
-      ? "var(--crimson-on-white)"
+      ? "var(--red-ink)"
       : isWarn5
         ? "#991B1B"
         : isWarn10
-          ? "var(--amber-on-white)"
-          : "var(--ink-on-white)";
+          ? "var(--amber-ink)"
+          : "var(--navy-950)";
 
-  // Precision accent bar & colon beacon color
+  // Solid poster-token state indicator for top bar and colon beacons
   const accentColor = isPaused
-    ? "#F59E0B"
+    ? "#FFDF00"
     : isCritical || isWarn5
-      ? "#F41F45"
+      ? "#FF1035"
       : isWarn10 || isWarn30
-        ? "#F59E0B"
-        : "#0099FF";
-
-  const accentGradient = isPaused
-    ? "linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%)"
-    : isCritical || isWarn5
-      ? "linear-gradient(90deg, #E11D48 0%, #FF2A54 100%)"
-      : isWarn10 || isWarn30
-        ? "linear-gradient(90deg, #D97706 0%, #FBBF24 100%)"
-        : "linear-gradient(90deg, #2563EB 0%, #00D4FF 100%)";
-
-  const borderColor = isPaused
-    ? "rgba(245, 158, 11, 0.55)"
-    : isCritical || isWarn5
-      ? "rgba(244, 31, 69, 0.55)"
-      : isWarn10 || isWarn30
-        ? "rgba(245, 158, 11, 0.5)"
-        : "rgba(255, 255, 255, 0.92)";
+        ? "#FFDF00"
+        : "#00C9EF";
 
   const labelColor = isPaused
     ? "#475569"
     : isCritical || isWarn5
-      ? "#BE123C"
+      ? "#B91C1C"
       : isWarn10 || isWarn30
-        ? "#92400E"
+        ? "#854D0E"
         : "#334E7B";
 
   const groups = [
@@ -72,27 +56,26 @@ export function TimerDigits({
       className="flex w-full items-center justify-center select-none"
       aria-label={`Time remaining: ${formatted.hours} hours, ${formatted.minutes} minutes, ${formatted.seconds} seconds`}
     >
-      <div className="grid w-full max-w-[min(94vw,106rem)] grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-x-[clamp(0.5rem,1.5vw,1.85rem)]">
+      <div className="grid w-full max-w-[min(96vw,116rem)] grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-x-[clamp(0.35rem,1.1vw,1.4rem)]">
         {groups.map((group, idx) => (
           <div key={group.label} className="contents">
-            {/* Signature Crisp White Architectural Scoreboard Box */}
+            {/* Pure White Swiss Architectural Scoreboard Box */}
             <div
-              className={`mlh-digit-chamber relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border-2 px-[clamp(0.4rem,1.5vw,2rem)] pt-[clamp(0.85rem,2.6vh,2.2rem)] pb-[clamp(0.65rem,1.9vh,1.6rem)] transition-colors duration-400 sm:rounded-3xl ${
+              className={`mlh-digit-chamber relative flex flex-col items-center justify-center overflow-hidden rounded-2xl px-[clamp(0.25rem,0.9vw,1.35rem)] pt-[clamp(0.55rem,1.8vh,1.6rem)] pb-[clamp(0.45rem,1.4vh,1.15rem)] transition-colors duration-300 sm:rounded-3xl ${
                 isPaused ? "mlh-digit-chamber--paused" : ""
               }`}
-              style={{ borderColor }}
             >
-              {/* Full-width top precision broadcast stripe */}
+              {/* Solid 4px top state stripe */}
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-[5px] transition-all duration-400"
-                style={{ background: accentGradient }}
+                className="absolute inset-x-0 top-0 h-[4px] transition-colors duration-300"
+                style={{ backgroundColor: accentColor }}
               />
 
-              {/* Subtle architectural center hairline divider behind digits */}
+              {/* Subtle 1px mechanical split-flap midpoint rule */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-1/2 h-px bg-slate-900/[0.05]"
+                className="pointer-events-none absolute inset-x-6 top-1/2 h-px bg-[#03091F]/[0.06]"
               />
 
               <span
@@ -103,32 +86,26 @@ export function TimerDigits({
               </span>
 
               <span
-                className="font-display relative z-10 mt-[clamp(0.4rem,1.2vh,1rem)] text-[clamp(0.7rem,1.25vw,1.15rem)] font-extrabold tracking-[0.32em] uppercase transition-colors duration-300"
+                className="font-display relative z-10 mt-[clamp(0.35rem,1.1vh,0.9rem)] text-[clamp(0.7rem,1.15vw,1.1rem)] font-extrabold tracking-[0.3em] uppercase transition-colors duration-300"
                 style={{ color: labelColor }}
               >
                 {group.label}
               </span>
             </div>
 
-            {/* Precision luminous colon beacons */}
+            {/* Crisp solid colon separators (zero neon glow) */}
             {idx < 2 && (
               <div
                 aria-hidden="true"
-                className="flex flex-col items-center justify-center gap-[clamp(0.75rem,2.6vh,2.5rem)] pb-[clamp(0.9rem,2vh,1.8rem)]"
+                className="flex flex-col items-center justify-center gap-[clamp(0.75rem,2.6vh,2.4rem)] pb-[clamp(0.85rem,1.8vh,1.6rem)]"
               >
                 <span
-                  className="block h-[clamp(0.6rem,1.4vw,1.45rem)] w-[clamp(0.6rem,1.4vw,1.45rem)] rounded-md transition-colors duration-300"
-                  style={{
-                    backgroundColor: accentColor,
-                    boxShadow: `0 0 20px ${accentColor}88`,
-                  }}
+                  className="block h-[clamp(0.55rem,1.35vw,1.35rem)] w-[clamp(0.55rem,1.35vw,1.35rem)] rounded-sm transition-colors duration-300"
+                  style={{ backgroundColor: accentColor }}
                 />
                 <span
-                  className="block h-[clamp(0.6rem,1.4vw,1.45rem)] w-[clamp(0.6rem,1.4vw,1.45rem)] rounded-md transition-colors duration-300"
-                  style={{
-                    backgroundColor: accentColor,
-                    boxShadow: `0 0 20px ${accentColor}88`,
-                  }}
+                  className="block h-[clamp(0.55rem,1.35vw,1.35rem)] w-[clamp(0.55rem,1.35vw,1.35rem)] rounded-sm transition-colors duration-300"
+                  style={{ backgroundColor: accentColor }}
                 />
               </div>
             )}

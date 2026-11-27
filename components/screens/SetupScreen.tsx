@@ -202,7 +202,7 @@ export function SetupScreen({
       {/* Full-stage widescreen broadcast setup console */}
       <section
         aria-label="Timer configuration"
-        className="w-full max-w-[min(94vw,76rem)]"
+        className="w-full max-w-[min(92vw,84rem)]"
       >
         <form
           onSubmit={handleSubmit}
@@ -243,7 +243,7 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("hours")}
                     aria-invalid={showHoursError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[76px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
+                    className={`font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showHoursError || showTotalError
                         ? "border-[#F41F45]"
                         : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
@@ -281,7 +281,7 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("minutes")}
                     aria-invalid={showMinutesError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[76px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
+                    className={`font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showMinutesError || showTotalError
                         ? "border-[#F41F45]"
                         : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
@@ -319,7 +319,7 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("seconds")}
                     aria-invalid={showSecondsError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[76px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
+                    className={`font-timer min-h-[88px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.8rem,6vw,5.4rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showSecondsError || showTotalError
                         ? "border-[#F41F45]"
                         : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
@@ -343,10 +343,10 @@ export function SetupScreen({
                       type="button"
                       onClick={() => applyPreset(preset.durationMs)}
                       aria-pressed={isSelected}
-                      className={`min-h-[44px] rounded-lg border px-2 py-2 text-xs font-bold tracking-wide transition-all active:scale-[0.98] sm:text-sm ${
+                      className={`min-h-[44px] rounded-lg border px-2 py-2 text-xs font-bold tracking-wide transition-colors sm:text-sm ${
                         isSelected
-                          ? "border-[#00C9EF] bg-[#00C9EF]/20 text-white shadow-[0_0_16px_rgba(0,201,239,0.25)]"
-                          : "border-white/12 bg-[#03091F]/75 text-[#B8C7E0] hover:border-[#00C9EF]/55 hover:text-white"
+                          ? "border-[#00C9EF] bg-[#00C9EF] text-[#03091F]"
+                          : "border-[#8498B8]/25 bg-[#03091F]/80 text-[#C5D5EE] hover:border-[#00C9EF]/70 hover:text-white"
                       }`}
                     >
                       {preset.label}
@@ -366,12 +366,12 @@ export function SetupScreen({
               </div>
             )}
 
-            {/* Primary Launch & Demo Rehearsal Actions */}
+            {/* Primary Launch & Demo Rehearsal Actions — flat solid broadcast styling */}
             <div className="flex flex-col gap-2.5 sm:flex-row">
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="font-display inline-flex min-h-[56px] flex-1 items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#0066FF] via-[#0099FF] to-[#00C9EF] px-6 py-3 text-base font-black tracking-[0.18em] uppercase text-[#03091F] shadow-[0_8px_28px_rgba(0,201,239,0.34)] transition-all hover:brightness-110 active:scale-[0.985] disabled:opacity-60 sm:text-lg"
+                className="font-display inline-flex min-h-[56px] flex-1 items-center justify-center gap-2.5 rounded-xl bg-[#00C9EF] px-6 py-3 text-base font-black tracking-[0.18em] uppercase text-[#03091F] transition-colors hover:bg-[#33D6F5] active:scale-[0.99] disabled:opacity-60 sm:text-lg"
               >
                 <Play className="h-5 w-5 fill-current" aria-hidden="true" />
                 <span>Start Countdown</span>
@@ -380,7 +380,7 @@ export function SetupScreen({
               <button
                 type="button"
                 onClick={onStartDemo}
-                className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-[#FFDF00]/55 bg-[#FFDF00]/12 px-5 py-3 text-sm font-extrabold tracking-wider uppercase text-[#FFDF00] transition-all hover:bg-[#FFDF00]/22 active:scale-[0.985]"
+                className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-[#FFDF00]/75 bg-[#03091F]/80 px-5 py-3 text-sm font-extrabold tracking-wider uppercase text-[#FFDF00] transition-colors hover:bg-[#FFDF00] hover:text-[#03091F] active:scale-[0.99]"
               >
                 <PlayCircle className="h-4.5 w-4.5" aria-hidden="true" />
                 <span>30s Demo</span>
@@ -569,13 +569,13 @@ export function SetupScreen({
         </form>
       </section>
 
-      {/* Bottom slogan + shortcut guide trigger */}
-      <footer className="flex w-full max-w-[min(94vw,76rem)] flex-wrap items-center justify-between gap-2 pb-0.5">
+      {/* Bottom slogan + shortcut guide trigger (safely inset from corner ribbons at 1280x720+) */}
+      <footer className="flex w-full max-w-[min(86vw,80rem)] flex-wrap items-center justify-center gap-x-8 gap-y-2 px-6 pb-0.5 sm:px-14">
         <EventSlogan size="md" />
         <button
           type="button"
           onClick={onOpenHelp}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/10 bg-[#05123A]/65 px-3 py-1.5 text-xs font-semibold text-[#A9BCDB] transition-colors hover:border-[#00C9EF]/50 hover:text-white"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#8498B8]/25 bg-[#06164A]/85 px-3 py-1.5 text-xs font-semibold text-[#C5D5EE] transition-colors hover:border-[#00C9EF] hover:text-white"
         >
           <HelpCircle className="h-3.5 w-3.5 text-[#00C9EF]" aria-hidden="true" />
           <span>Shortcuts &amp; Guide (?)</span>

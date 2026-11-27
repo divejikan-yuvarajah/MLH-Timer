@@ -9,13 +9,13 @@ interface CountdownRingProps {
   secondaryColor?: string;
 }
 
-const RADIUS = 212;
+const RADIUS = 214;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 export function CountdownRing({
   progress,
   accentColor,
-  secondaryColor = "rgba(0, 201, 239, 0.16)",
+  secondaryColor = "rgba(132, 152, 184, 0.2)",
 }: CountdownRingProps) {
   const clamped = Math.max(0, Math.min(1, progress));
   const dashOffset = CIRCUMFERENCE * (1 - clamped);
@@ -24,62 +24,40 @@ export function CountdownRing({
     <svg
       aria-hidden="true"
       viewBox="0 0 480 480"
-      className="h-[clamp(20rem,min(74vw,68dvh),46rem)] w-[clamp(20rem,min(74vw,68dvh),46rem)] overflow-visible"
+      className="h-[clamp(22rem,min(78vw,72dvh),50rem)] w-[clamp(22rem,min(78vw,72dvh),50rem)] overflow-visible"
       fill="none"
     >
-      {/* Outer precision telemetry dial ticks */}
-      <circle
-        cx="240"
-        cy="240"
-        r="234"
-        stroke="rgba(132, 152, 184, 0.24)"
-        strokeWidth="1.5"
-        strokeDasharray="2 10"
-      />
-
-      {/* Subtle inner decorative ring */}
-      <circle
-        cx="240"
-        cy="240"
-        r="186"
-        stroke={accentColor}
-        strokeOpacity="0.16"
-        strokeWidth="1.25"
-        strokeDasharray="10 14"
-      />
-
-      {/* Base progress track */}
+      {/* Clean track */}
       <circle
         cx="240"
         cy="240"
         r={RADIUS}
         stroke={secondaryColor}
-        strokeWidth="8"
+        strokeWidth="7"
       />
 
-      {/* Active high-impact progress arc */}
+      {/* Active precision arc — crisp solid vector, zero neon blur */}
       <circle
         cx="240"
         cy="240"
         r={RADIUS}
         stroke={accentColor}
-        strokeWidth="9"
-        strokeLinecap="round"
+        strokeWidth="8"
+        strokeLinecap="butt"
         strokeDasharray={CIRCUMFERENCE}
         strokeDashoffset={dashOffset}
         transform="rotate(-90 240 240)"
         style={{
-          filter: `drop-shadow(0 0 12px ${accentColor}77)`,
-          transition: "stroke 220ms ease, stroke-dashoffset 100ms linear",
+          transition: "stroke 200ms ease, stroke-dashoffset 100ms linear",
         }}
       />
 
-      {/* Cardinal broadcast brackets */}
-      <g stroke={accentColor} strokeWidth="3" opacity="0.82">
-        <line x1="240" y1="2" x2="240" y2="18" />
-        <line x1="240" y1="462" x2="240" y2="478" />
-        <line x1="2" y1="240" x2="18" y2="240" />
-        <line x1="462" y1="240" x2="478" y2="240" />
+      {/* Four Swiss chronometer cardinal ticks */}
+      <g stroke={accentColor} strokeWidth="2.5" opacity="0.75">
+        <line x1="240" y1="6" x2="240" y2="20" />
+        <line x1="240" y1="460" x2="240" y2="474" />
+        <line x1="6" y1="240" x2="20" y2="240" />
+        <line x1="460" y1="240" x2="474" y2="240" />
       </g>
     </svg>
   );
