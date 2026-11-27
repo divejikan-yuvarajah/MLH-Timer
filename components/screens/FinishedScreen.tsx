@@ -153,9 +153,9 @@ export function FinishedScreen({
           Stop development and submit your project.
         </p>
 
-        {/* Zeroed telemetry clock + optional QR side-by-side on desktop */}
+        {/* Zeroed crisp-white scoreboard clock + optional QR side-by-side on desktop */}
         <div className="finish-reveal mt-1 flex flex-wrap items-center justify-center gap-5">
-          <div className="mlh-digit-chamber font-timer rounded-2xl border border-[#FF1035]/55 px-7 py-2.5 text-[clamp(2.25rem,5vw,4.25rem)] font-black tracking-[0.06em] text-white">
+          <div className="mlh-digit-chamber font-timer rounded-2xl border-2 border-[#F41F45]/75 px-8 py-3 text-[clamp(2.25rem,5vw,4.25rem)] font-black tracking-[0.06em] text-[#DC0D32]">
             00:00:00
           </div>
 

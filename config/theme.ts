@@ -1,12 +1,15 @@
 export const THEME_COLORS = {
-  navy950: "#03091F",
-  navy800: "#06164A",
-  cyan: "#00C9EF",
-  blue: "#0066FF",
-  red: "#FF1035",
-  yellow: "#FFDF00",
+  navy950: "#060B1A",
+  navy800: "#10214E",
+  cyan: "#00D4FF",
+  blue: "#2563EB",
+  red: "#F41F45",
+  crimsonOnWhite: "#DC0D32",
+  amberOnWhite: "#B45309",
+  inkOnWhite: "#071436",
+  yellow: "#FBBF24",
   white: "#FFFFFF",
-  muted: "#8498B8",
+  muted: "#8EA3C6",
 } as const;
 
 export const MOTION_SPEC = {

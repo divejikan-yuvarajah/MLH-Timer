@@ -243,17 +243,17 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("hours")}
                     aria-invalid={showHoursError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[72px] w-full rounded-xl border bg-[#03091F]/92 px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-white shadow-inner transition-colors ${
+                    className={`font-timer min-h-[76px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showHoursError || showTotalError
-                        ? "border-[#FF1035]"
-                        : "border-[#00C9EF]/38 hover:border-[#00C9EF]/75 focus:border-[#00C9EF]"
+                        ? "border-[#F41F45]"
+                        : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
                     }`}
                   />
                 </div>
 
                 <span
                   aria-hidden="true"
-                  className="font-timer pb-4 text-[clamp(2rem,4vw,3.5rem)] font-black text-[#00C9EF]"
+                  className="font-timer pb-4 text-[clamp(2rem,4vw,3.5rem)] font-black text-[#00D4FF]"
                 >
                   :
                 </span>
@@ -281,17 +281,17 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("minutes")}
                     aria-invalid={showMinutesError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[72px] w-full rounded-xl border bg-[#03091F]/92 px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-white shadow-inner transition-colors ${
+                    className={`font-timer min-h-[76px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showMinutesError || showTotalError
-                        ? "border-[#FF1035]"
-                        : "border-[#00C9EF]/38 hover:border-[#00C9EF]/75 focus:border-[#00C9EF]"
+                        ? "border-[#F41F45]"
+                        : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
                     }`}
                   />
                 </div>
 
                 <span
                   aria-hidden="true"
-                  className="font-timer pb-4 text-[clamp(2rem,4vw,3.5rem)] font-black text-[#00C9EF]"
+                  className="font-timer pb-4 text-[clamp(2rem,4vw,3.5rem)] font-black text-[#00D4FF]"
                 >
                   :
                 </span>
@@ -319,10 +319,10 @@ export function SetupScreen({
                     onBlur={() => handleDurationBlur("seconds")}
                     aria-invalid={showSecondsError || showTotalError || undefined}
                     aria-describedby={activeErrorMessage ? errorSummaryId : undefined}
-                    className={`font-timer min-h-[72px] w-full rounded-xl border bg-[#03091F]/92 px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-white shadow-inner transition-colors ${
+                    className={`font-timer min-h-[76px] w-full rounded-xl border-2 bg-white px-2 py-3 text-center text-[clamp(2.4rem,5.2vw,4.5rem)] leading-none font-black text-[#071436] shadow-lg transition-colors ${
                       showSecondsError || showTotalError
-                        ? "border-[#FF1035]"
-                        : "border-[#00C9EF]/38 hover:border-[#00C9EF]/75 focus:border-[#00C9EF]"
+                        ? "border-[#F41F45]"
+                        : "border-white/90 hover:border-[#00D4FF] focus:border-[#00D4FF]"
                     }`}
                   />
                 </div>

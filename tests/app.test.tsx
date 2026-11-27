@@ -68,7 +68,7 @@ describe("TimerApp UI integration flows", () => {
     const volumeSlider = screen.getByLabelText(
       "Broadcast audio volume"
     ) as HTMLInputElement;
-    expect(volumeSlider.value).toBe("85");
+    expect(volumeSlider.value).toBe("100");
     fireEvent.change(volumeSlider, { target: { value: "60" } });
     expect(volumeSlider.value).toBe("60");
     expect(screen.getByRole("button", { name: /Test Sound/i })).toBeTruthy();

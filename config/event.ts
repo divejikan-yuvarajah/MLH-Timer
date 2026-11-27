@@ -23,7 +23,7 @@ export const EVENT_CONFIG = {
   ] as const,
   defaultDurationMs: 3 * 60 * 60 * 1000, // 03:00:00
   defaultPrestartSeconds: 10,
-  defaultSoundVolume: 0.85,
+  defaultSoundVolume: 1.0,
   maxPrestartSeconds: 60,
   maxHours: 99,
   maxCustomTitleLength: 80,

@@ -131,8 +131,8 @@ export function LaunchScreen({
         </div>
       </div>
 
-      {/* Bottom bar: competition clock ready + slogan */}
-      <footer className="mx-auto flex w-full max-w-[min(94vw,104rem)] flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 pb-0.5">
+      {/* Bottom bar: competition clock ready + slogan (clear of floating toolbar) */}
+      <footer className="mx-auto flex w-full max-w-[min(94vw,104rem)] flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 pb-14 sm:pb-16">
         <p className="font-tech-mono m-0 text-xs font-bold tracking-[0.18em] uppercase text-[#95AACE] sm:text-sm">
           Competition Clock Armed:{" "}
           <span className="text-white">{view.formatted.formatted}</span>

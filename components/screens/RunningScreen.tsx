@@ -103,7 +103,7 @@ export function RunningScreen({
           </div>
         </div>
 
-        <footer className="flex w-full flex-col items-center gap-2.5 pb-0.5">
+        <footer className="flex w-full flex-col items-center gap-2 pb-14 sm:pb-16">
           <ProgressBar
             progressPercent={view.progressPercent}
             warningLevel={view.warningLevel}
@@ -194,15 +194,15 @@ export function RunningScreen({
         />
       </div>
 
-      {/* Bottom: wide telemetry progress rail + official slogan */}
-      <footer className="flex w-full flex-col items-center gap-3 pb-0.5">
+      {/* Bottom: wide telemetry progress rail + official slogan (clear of floating toolbar) */}
+      <footer className="flex w-full flex-col items-center gap-2.5 pb-14 sm:pb-16">
         <ProgressBar
           progressPercent={view.progressPercent}
           warningLevel={view.warningLevel}
           phase={view.phase}
           endAtMs={endAtMs}
         />
-        <EventSlogan size="md" />
+        <EventSlogan size="sm" />
       </footer>
     </div>
   );
